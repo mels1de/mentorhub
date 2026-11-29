@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Collection
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,10 @@ class SkillRepository:
 
     async def get(self, skill_id: uuid.UUID) -> Skill | None:
         return await self.session.get(Skill, skill_id)
+
+    async def get_many(self, skill_ids: Collection[uuid.UUID]) -> list[Skill]:
+        stmt = select(Skill).where(Skill.id.in_(skill_ids)).order_by(Skill.name)
+        return list((await self.session.scalars(stmt)).all())
 
     async def find_by_name(self, name: str) -> Skill | None:
         return await self.session.scalar(select(Skill).where(Skill.name == name))

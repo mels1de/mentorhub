@@ -73,7 +73,7 @@ code was wrong.
 `409`. The request conflicts with the current state (duplicate, concurrent change).
 
 ## email_not_verified
-`422`. 2FA sends codes by email, so it can be enabled only after the email is verified.
+`422`. The action needs a verified email: enabling 2FA or publishing a mentor profile.
 
 ## rate_limited
 `429`. Too many requests from this client (or for this account). Carries `Retry-After`
@@ -91,6 +91,19 @@ seconds have passed.
 
 ## skill_exists
 `409`. Another skill (possibly archived) already has this name or an equivalent spelling.
+
+## mentor_not_found
+`404`. No such published mentor; on `/mentors/me`, the profile has not been created yet.
+
+## mentor_profile_conflict
+`409`. Two requests created the same profile at once; reload and retry.
+
+## unknown_skills
+`422`. Some skills do not exist or are archived. Extension `skill_ids` lists them.
+
+## invalid_avatar
+`422`. The uploaded file is missing, too big, not a JPEG/PNG/WebP image, or changed after it
+was uploaded.
 
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.

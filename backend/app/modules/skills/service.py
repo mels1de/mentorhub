@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Collection
 from typing import Annotated
 
 from fastapi import Depends
@@ -23,6 +24,10 @@ class SkillService:
         if skill is None or not (skill.is_active or include_archived):
             raise SkillNotFoundError("Skill not found.")
         return skill
+
+    async def get_many(self, skill_ids: Collection[uuid.UUID]) -> list[Skill]:
+        """Existing skills among the ids, archived ones included."""
+        return await self.repo.get_many(skill_ids)
 
     async def page(self, params: SkillListParams) -> tuple[list[Skill], int]:
         return await self.repo.page(params)

@@ -83,6 +83,14 @@ class Settings(BaseSettings):
     # Links in emails point here (the SPA), not at the API.
     frontend_url: str = "http://localhost:5173"
 
+    s3_endpoint_url: str = "http://localhost:19000"
+    # Host in presigned URLs, when browsers reach storage by another name than the API does.
+    s3_public_endpoint_url: str | None = None
+    s3_access_key: str = "mentorhub"
+    s3_secret_key: SecretStr = SecretStr("mentorhub-secret")
+    s3_region: str = "us-east-1"
+    s3_bucket: str = "mentorhub"
+
     email_verification_ttl_hours: int = Field(default=24, ge=1, le=168)
     password_reset_ttl_minutes: int = Field(default=30, ge=5, le=1440)
 
