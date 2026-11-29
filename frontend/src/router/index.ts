@@ -50,6 +50,12 @@ export const router = createRouter({
       meta: { requiresAuth: true, roles: ['admin'] },
     },
     {
+      path: '/admin/skills',
+      name: 'admin-skills',
+      component: () => import('@/features/admin/AdminSkillsView.vue'),
+      meta: { requiresAuth: true, roles: ['admin'] },
+    },
+    {
       path: '/forbidden',
       name: 'forbidden',
       component: () => import('@/features/errors/ForbiddenView.vue'),
