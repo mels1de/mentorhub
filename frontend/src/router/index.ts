@@ -44,6 +44,12 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/mentor/profile',
+      name: 'mentor-profile',
+      component: () => import('@/features/mentor/MentorProfileView.vue'),
+      meta: { requiresAuth: true, roles: ['mentor'] },
+    },
+    {
       path: '/admin/users',
       name: 'admin-users',
       component: () => import('@/features/admin/AdminUsersView.vue'),

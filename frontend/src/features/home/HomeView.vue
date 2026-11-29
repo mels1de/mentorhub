@@ -10,7 +10,7 @@ const route = useRoute()
 
 const roleText = {
   mentee: 'Find a mentor and book sessions — the catalog arrives in the next release.',
-  mentor: 'Set up your mentor profile and availability — coming in the next release.',
+  mentor: 'Set up your mentor profile — availability arrives in the next release.',
   admin: 'Manage users of the platform.',
 }
 const welcome = computed(() => route.query.welcome === '1')
@@ -30,6 +30,13 @@ const welcome = computed(() => route.query.welcome === '1')
 
     <h1 class="text-2xl font-semibold">Hello, {{ auth.user.email }}</h1>
     <p class="text-slate-600" data-testid="role-text">{{ roleText[auth.user.role] }}</p>
+    <RouterLink
+      v-if="auth.hasRole('mentor')"
+      :to="{ name: 'mentor-profile' }"
+      class="inline-block text-indigo-700 hover:underline"
+    >
+      Edit mentor profile →
+    </RouterLink>
     <RouterLink
       v-if="auth.hasRole('admin')"
       :to="{ name: 'admin-users' }"
