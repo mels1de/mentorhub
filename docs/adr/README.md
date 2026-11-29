@@ -19,3 +19,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0011](0011-email-links-and-tasks.md) | Email links: single-use hashed tokens created in the worker | Accepted |
 | [0012](0012-email-otp-and-rate-limits.md) | Email OTP as an opt-in second factor; fixed-window rate limits | Accepted |
 | [0013](0013-frontend-session.md) | Frontend session: in-memory token, refresh interceptor, tab sync, inactivity logout | Accepted |
+| [0014](0014-skills-catalog.md) | Skills catalog: admin-managed, archived instead of deleted, stable slugs | Accepted |

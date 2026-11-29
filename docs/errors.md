@@ -86,6 +86,12 @@ seconds have passed.
 ## email_taken
 `409`. Registration with an email that already has an account (case-insensitive).
 
+## skill_not_found
+`404`. No such skill, or it is archived and the caller is not an admin.
+
+## skill_exists
+`409`. Another skill (possibly archived) already has this name or an equivalent spelling.
+
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.
 

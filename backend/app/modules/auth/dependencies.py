@@ -34,6 +34,20 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+async def get_optional_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    users: UserServiceDep,
+    settings: SettingsDep,
+) -> User | None:
+    """Guests get None; a token that was sent must still be valid, so clients know to refresh."""
+    if credentials is None:
+        return None
+    return await get_current_user(credentials, users, settings)
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
+
 def require_roles(*roles: UserRole) -> Callable[[User], Awaitable[User]]:
     allowed = frozenset(roles)
 

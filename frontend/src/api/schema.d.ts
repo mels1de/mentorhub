@@ -293,6 +293,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/skills': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Skills */
+    get: operations['list_skills_api_v1_skills_get']
+    put?: never
+    /** Create Skill */
+    post: operations['create_skill_api_v1_skills_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/skills/{skill_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Skill */
+    get: operations['read_skill_api_v1_skills__skill_id__get']
+    put?: never
+    post?: never
+    /**
+     * Archive Skill
+     * @description Archive the skill. Existing references stay valid; `PATCH is_active=true` restores it.
+     */
+    delete: operations['archive_skill_api_v1_skills__skill_id__delete']
+    options?: never
+    head?: never
+    /** Update Skill */
+    patch: operations['update_skill_api_v1_skills__skill_id__patch']
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -352,6 +392,22 @@ export interface components {
       /** Code */
       code: string
     }
+    /** Page[SkillRead] */
+    Page_SkillRead_: {
+      /** Items */
+      items: components['schemas']['SkillRead'][]
+      /**
+       * Total
+       * @description Number of items matching the query, across all pages.
+       */
+      total: number
+      /** Page */
+      page: number
+      /** Size */
+      size: number
+      /** Pages */
+      pages: number
+    }
     /** Page[UserRead] */
     Page_UserRead_: {
       /** Items */
@@ -405,6 +461,62 @@ export interface components {
     }
     /** @enum {string} */
     SelfRegistrationRole: 'mentee' | 'mentor'
+    /**
+     * SkillCategory
+     * @enum {string}
+     */
+    SkillCategory:
+      | 'language'
+      | 'frontend'
+      | 'backend'
+      | 'mobile'
+      | 'data'
+      | 'ai_ml'
+      | 'devops'
+      | 'design'
+      | 'management'
+      | 'soft_skills'
+      | 'other'
+    /** SkillCreate */
+    SkillCreate: {
+      /** Name */
+      name: string
+      category: components['schemas']['SkillCategory']
+    }
+    /** SkillRead */
+    SkillRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Slug */
+      slug: string
+      category: components['schemas']['SkillCategory']
+      /** Is Active */
+      is_active: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /**
+     * SkillUpdate
+     * @description Omitted fields stay unchanged; an explicit `null` is rejected.
+     */
+    SkillUpdate: {
+      /** Name */
+      name?: string | null
+      category?: components['schemas']['SkillCategory'] | null
+      /**
+       * Is Active
+       * @description `true` restores an archived skill.
+       */
+      is_active?: boolean | null
+    }
     /** TokenResponse */
     TokenResponse: {
       /**
@@ -1011,6 +1123,173 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_UserRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_skills_api_v1_skills_get: {
+    parameters: {
+      query?: {
+        /** @description Page number, starting at 1. */
+        page?: number
+        /** @description Items per page. */
+        size?: number
+        /** @description Case-insensitive substring of the name. */
+        q?: string | null
+        category?: components['schemas']['SkillCategory'] | null
+        /** @description Admins only. */
+        include_archived?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_SkillRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  create_skill_api_v1_skills_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_skill_api_v1_skills__skill_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        skill_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  archive_skill_api_v1_skills__skill_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        skill_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  update_skill_api_v1_skills__skill_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        skill_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SkillUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SkillRead']
         }
       }
       /** @description Validation Error */
