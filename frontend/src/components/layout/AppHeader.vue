@@ -31,6 +31,13 @@ async function logout(): Promise<void> {
         >
           Users
         </RouterLink>
+        <RouterLink
+          v-if="auth.hasRole('admin')"
+          :to="{ name: 'admin-skills' }"
+          class="hover:underline"
+        >
+          Skills
+        </RouterLink>
         <span class="ml-auto text-slate-500">{{ auth.user?.email }}</span>
         <button type="button" class="text-slate-700 hover:underline" @click="logout">
           Log out
