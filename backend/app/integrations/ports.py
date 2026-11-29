@@ -19,14 +19,29 @@ class PresignedUpload:
     headers: dict[str, str] = field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class ObjectPreview:
+    size: int
+    etag: str
+    head: bytes
+
+
 class ObjectStorage(Protocol):
     async def presign_upload(
-        self, key: str, *, content_type: str, expires_in: timedelta
+        self, key: str, *, content_type: str, content_length: int, expires_in: timedelta
     ) -> PresignedUpload: ...
 
     async def presign_download(self, key: str, *, expires_in: timedelta) -> str: ...
 
     async def put(self, key: str, data: bytes, *, content_type: str) -> None: ...
+
+    async def preview(self, key: str, *, length: int) -> ObjectPreview | None:
+        """Size, version and first `length` bytes; None if there is no such object."""
+        ...
+
+    async def copy(self, source: str, target: str, *, etag: str, content_type: str) -> bool:
+        """Copy that exact version; False if the source is gone or has changed since."""
+        ...
 
     async def delete(self, key: str) -> None: ...
 

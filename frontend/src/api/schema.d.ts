@@ -333,10 +333,151 @@ export interface paths {
     patch: operations['update_skill_api_v1_skills__skill_id__patch']
     trace?: never
   }
+  '/api/v1/mentors/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Own Profile */
+    get: operations['read_own_profile_api_v1_mentors_me_get']
+    /**
+     * Save Own Profile
+     * @description Create the profile, or replace all its fields.
+     */
+    put: operations['save_own_profile_api_v1_mentors_me_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/me/publish': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Publish Own Profile */
+    post: operations['publish_own_profile_api_v1_mentors_me_publish_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/me/unpublish': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Unpublish Own Profile */
+    post: operations['unpublish_own_profile_api_v1_mentors_me_unpublish_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/me/avatar/upload': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Start Avatar Upload
+     * @description Get a short-lived URL to upload the file straight to storage, then confirm it.
+     */
+    post: operations['start_avatar_upload_api_v1_mentors_me_avatar_upload_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/me/avatar': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Confirm Avatar */
+    put: operations['confirm_avatar_api_v1_mentors_me_avatar_put']
+    post?: never
+    /** Remove Avatar */
+    delete: operations['remove_avatar_api_v1_mentors_me_avatar_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/{mentor_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Mentor */
+    get: operations['read_mentor_api_v1_mentors__mentor_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AvatarConfirm */
+    AvatarConfirm: {
+      /**
+       * Upload Id
+       * Format: uuid
+       */
+      upload_id: string
+    }
+    /** AvatarUpload */
+    AvatarUpload: {
+      /**
+       * Upload Id
+       * Format: uuid
+       */
+      upload_id: string
+      /**
+       * Url
+       * @description PUT the file here, with exactly these headers.
+       */
+      url: string
+      /** Headers */
+      headers: {
+        [key: string]: string
+      }
+    }
+    /** AvatarUploadRequest */
+    AvatarUploadRequest: {
+      content_type: components['schemas']['ImageType']
+      /** Content Length */
+      content_length: number
+    }
     /** @enum {string} */
     CheckStatus: 'pass' | 'fail'
     /** EmailVerificationRequest */
@@ -344,6 +485,8 @@ export interface components {
       /** Token */
       token: string
     }
+    /** @enum {string} */
+    ImageType: 'image/jpeg' | 'image/png' | 'image/webp'
     /** LiveResponse */
     LiveResponse: {
       /**
@@ -365,6 +508,54 @@ export interface components {
     }
     LoginResponse:
       components['schemas']['TokenResponse'] | components['schemas']['OtpChallengeResponse']
+    /** MentorProfileWrite */
+    MentorProfileWrite: {
+      /** Display Name */
+      display_name: string
+      /** Headline */
+      headline: string
+      /** Bio */
+      bio: string
+      /**
+       * Hourly Rate
+       * @description USD per hour.
+       */
+      hourly_rate: number | string
+      /** Years Of Experience */
+      years_of_experience: number
+      /** Skill Ids */
+      skill_ids: string[]
+    }
+    /** MentorRead */
+    MentorRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Display Name */
+      display_name: string
+      /** Headline */
+      headline: string
+      /** Bio */
+      bio: string
+      /** Hourly Rate */
+      hourly_rate: string
+      /** Years Of Experience */
+      years_of_experience: number
+      /** Skills */
+      skills: components['schemas']['SkillRead'][]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Avatar Url
+       * @description Presigned, valid for a limited time.
+       */
+      avatar_url?: string | null
+    }
     /** OtpChallengeResponse */
     OtpChallengeResponse: {
       /**
@@ -391,6 +582,38 @@ export interface components {
       challenge_id: string
       /** Code */
       code: string
+    }
+    /** OwnMentorRead */
+    OwnMentorRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Display Name */
+      display_name: string
+      /** Headline */
+      headline: string
+      /** Bio */
+      bio: string
+      /** Hourly Rate */
+      hourly_rate: string
+      /** Years Of Experience */
+      years_of_experience: number
+      /** Skills */
+      skills: components['schemas']['SkillRead'][]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Avatar Url
+       * @description Presigned, valid for a limited time.
+       */
+      avatar_url?: string | null
+      /** Is Published */
+      is_published: boolean
     }
     /** Page[SkillRead] */
     Page_SkillRead_: {
@@ -1290,6 +1513,214 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SkillRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_own_profile_api_v1_mentors_me_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnMentorRead']
+        }
+      }
+    }
+  }
+  save_own_profile_api_v1_mentors_me_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MentorProfileWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnMentorRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  publish_own_profile_api_v1_mentors_me_publish_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnMentorRead']
+        }
+      }
+    }
+  }
+  unpublish_own_profile_api_v1_mentors_me_unpublish_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnMentorRead']
+        }
+      }
+    }
+  }
+  start_avatar_upload_api_v1_mentors_me_avatar_upload_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AvatarUploadRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvatarUpload']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  confirm_avatar_api_v1_mentors_me_avatar_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AvatarConfirm']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OwnMentorRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  remove_avatar_api_v1_mentors_me_avatar_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  read_mentor_api_v1_mentors__mentor_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        mentor_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MentorRead']
         }
       }
       /** @description Validation Error */

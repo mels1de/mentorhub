@@ -31,9 +31,11 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy .
-      - name: Start Postgres, Redis and RabbitMQ
+      - name: Start Postgres, Redis, RabbitMQ and RustFS
         working-directory: .
-        run: docker compose up -d --wait db redis rabbitmq
+        run: |
+          docker compose up -d --wait db redis rabbitmq rustfs
+          docker compose run --rm rustfs-init
       - name: Migrations apply, roll back and re-apply
         run: |
           uv run alembic upgrade head
@@ -44,7 +46,7 @@ jobs:
       - name: Service logs on failure
         if: failure()
         working-directory: .
-        run: docker compose logs db redis rabbitmq
+        run: docker compose logs db redis rabbitmq rustfs
 
   frontend:
     runs-on: ubuntu-latest

@@ -1,5 +1,6 @@
 """In-memory implementations of the integration ports for tests."""
 
+import hashlib
 import uuid
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
@@ -11,6 +12,7 @@ from app.integrations.ports import (
     Completion,
     EmailMessage,
     EmbeddingKind,
+    ObjectPreview,
     Place,
     PresignedUpload,
     TokenUsage,
@@ -22,7 +24,7 @@ class FakeStorage:
     objects: dict[str, tuple[bytes, str]] = field(default_factory=dict)
 
     async def presign_upload(
-        self, key: str, *, content_type: str, expires_in: timedelta
+        self, key: str, *, content_type: str, content_length: int, expires_in: timedelta
     ) -> PresignedUpload:
         return PresignedUpload(
             url=f"https://storage.test/{key}?expires={int(expires_in.total_seconds())}",
@@ -35,8 +37,24 @@ class FakeStorage:
     async def put(self, key: str, data: bytes, *, content_type: str) -> None:
         self.objects[key] = (data, content_type)
 
+    async def preview(self, key: str, *, length: int) -> ObjectPreview | None:
+        if key not in self.objects:
+            return None
+        data, _ = self.objects[key]
+        return ObjectPreview(size=len(data), etag=self._etag(data), head=data[:length])
+
+    async def copy(self, source: str, target: str, *, etag: str, content_type: str) -> bool:
+        if source not in self.objects or self._etag(self.objects[source][0]) != etag:
+            return False
+        self.objects[target] = (self.objects[source][0], content_type)
+        return True
+
     async def delete(self, key: str) -> None:
         self.objects.pop(key, None)
+
+    @staticmethod
+    def _etag(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
 
 
 @dataclass

@@ -17,9 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, c
 from app.core.config import Settings
 from app.db.redis import create_redis
 from app.db.session import create_engine, get_session
+from app.integrations.dependencies import get_object_storage
 from app.main import create_app
 from app.modules.auth.service import get_auth_mailer
-from tests.fakes import FakeAuthMailer
+from tests.fakes import FakeAuthMailer, FakeStorage
 
 # A logical Redis DB and a database only tests use, so tests never see or touch dev data.
 TEST_REDIS_DB = 15
@@ -140,8 +141,17 @@ def mailer() -> FakeAuthMailer:
 
 
 @pytest.fixture
+def storage() -> FakeStorage:
+    return FakeStorage()
+
+
+@pytest.fixture
 async def api(
-    app: FastAPI, db_session: AsyncSession, redis: Redis, mailer: FakeAuthMailer
+    app: FastAPI,
+    db_session: AsyncSession,
+    redis: Redis,
+    mailer: FakeAuthMailer,
+    storage: FakeStorage,
 ) -> AsyncIterator[AsyncClient]:
     """Client whose requests share the test's rolled-back DB transaction and the test Redis DB."""
 
@@ -150,6 +160,7 @@ async def api(
 
     app.dependency_overrides[get_session] = session_override
     app.dependency_overrides[get_auth_mailer] = lambda: mailer
+    app.dependency_overrides[get_object_storage] = lambda: storage
     async with (
         app.router.lifespan_context(app),
         # https: httpx (like a browser) never sends a Secure cookie over plain http.

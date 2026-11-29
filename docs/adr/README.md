@@ -20,3 +20,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0012](0012-email-otp-and-rate-limits.md) | Email OTP as an opt-in second factor; fixed-window rate limits | Accepted |
 | [0013](0013-frontend-session.md) | Frontend session: in-memory token, refresh interceptor, tab sync, inactivity logout | Accepted |
 | [0014](0014-skills-catalog.md) | Skills catalog: admin-managed, archived instead of deleted, stable slugs | Accepted |
+| [0015](0015-mentor-profiles-avatars.md) | Mentor profiles; avatars by presigned PUT, confirmed and copied | Accepted |
