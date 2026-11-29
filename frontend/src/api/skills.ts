@@ -32,3 +32,14 @@ export async function updateSkill(id: string, body: SkillUpdate): Promise<Skill>
 export async function archiveSkill(id: string): Promise<void> {
   await http.delete(`/skills/${id}`)
 }
+
+const MAX_PAGE_SIZE = 100
+
+export async function fetchAllSkills(): Promise<Skill[]> {
+  const first = await fetchSkills({ page: 1, size: MAX_PAGE_SIZE })
+  const items = [...first.items]
+  for (let page = 2; page <= first.pages; page++) {
+    items.push(...(await fetchSkills({ page, size: MAX_PAGE_SIZE })).items)
+  }
+  return items
+}

@@ -6,7 +6,7 @@ defineProps<{
   error?: string
   type?: 'text' | 'email' | 'password'
   autocomplete?: string
-  inputmode?: 'text' | 'numeric' | 'email'
+  inputmode?: 'text' | 'numeric' | 'decimal' | 'email'
   hint?: string
 }>()
 
