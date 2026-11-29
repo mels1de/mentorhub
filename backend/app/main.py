@@ -14,6 +14,7 @@ from app.core.problem_details import register_exception_handlers
 from app.db.redis import create_redis
 from app.db.session import create_engine, create_session_factory
 from app.modules.auth import router as auth_router
+from app.modules.skills import router as skills_router
 from app.modules.users import router as users_router
 
 API_PREFIX = "/api/v1"
@@ -50,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth_router.router, prefix=API_PREFIX)
     app.include_router(users_router.router, prefix=API_PREFIX)
+    app.include_router(skills_router.router, prefix=API_PREFIX)
     install_problem_openapi(app)
     # Before our middleware, so it is the innermost one.
     setup_metrics(app)
