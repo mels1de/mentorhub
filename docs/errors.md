@@ -105,6 +105,10 @@ seconds have passed.
 `422`. The uploaded file is missing, too big, not a JPEG/PNG/WebP image, or changed after it
 was uploaded.
 
+## override_out_of_range
+`422`. An availability override starts before today or ends more than 365 days ahead, both
+counted in the mentor's time zone.
+
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.
 

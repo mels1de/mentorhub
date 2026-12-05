@@ -4,16 +4,19 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as availabilityApi from '@/api/availability'
 import * as mentorsApi from '@/api/mentors'
 import * as skillsApi from '@/api/skills'
 import { useAuthStore } from '@/stores/auth'
 
 import MentorProfileView from '../MentorProfileView.vue'
 
+vi.mock('@/api/availability')
 vi.mock('@/api/mentors')
 vi.mock('@/api/skills')
 const mentors = vi.mocked(mentorsApi)
 const skills = vi.mocked(skillsApi)
+const availability = vi.mocked(availabilityApi)
 
 const python: skillsApi.Skill = {
   id: 's1',
@@ -81,6 +84,11 @@ describe('MentorProfileView', () => {
     vi.resetAllMocks()
     mentors.fetchOwnMentor.mockResolvedValue(profile)
     skills.fetchAllSkills.mockResolvedValue([python])
+    availability.fetchOwnAvailability.mockResolvedValue({
+      timezone: 'Europe/Kyiv',
+      weekly: [{ weekday: 0, start: '18:00', end: '21:00' }],
+      overrides: [],
+    })
   })
 
   it('starts with an empty form when there is no profile yet', async () => {
@@ -89,6 +97,15 @@ describe('MentorProfileView', () => {
 
     expect(wrapper.text()).toContain('Save your profile first')
     expect(wrapper.find('input[type=file]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Weekly hours')
+    expect(availability.fetchOwnAvailability).not.toHaveBeenCalled()
+  })
+
+  it('shows the hours editors once the profile exists', async () => {
+    const { wrapper } = await mountView()
+
+    expect(wrapper.text()).toContain('Weekly hours')
+    expect(wrapper.text()).toContain('Days off and special hours')
   })
 
   it('shows other load errors', async () => {

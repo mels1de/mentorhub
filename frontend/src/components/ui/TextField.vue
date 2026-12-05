@@ -4,7 +4,8 @@ import { useId } from 'vue'
 defineProps<{
   label: string
   error?: string
-  type?: 'text' | 'email' | 'password'
+  type?: 'text' | 'email' | 'password' | 'date'
+  min?: string
   autocomplete?: string
   inputmode?: 'text' | 'numeric' | 'decimal' | 'email'
   hint?: string
@@ -21,6 +22,7 @@ const id = useId()
       :id="id"
       v-model="model"
       :type="type ?? 'text'"
+      :min="min"
       :autocomplete="autocomplete"
       :inputmode="inputmode"
       :aria-invalid="error ? 'true' : undefined"
