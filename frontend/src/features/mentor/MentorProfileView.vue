@@ -7,12 +7,16 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import { useAuthStore } from '@/stores/auth'
 
 import AvatarEditor from './AvatarEditor.vue'
+import OverridesEditor from './OverridesEditor.vue'
 import ProfileForm from './ProfileForm.vue'
+import { useOwnAvailability } from './useAvailability'
 import { useAllSkills, useOwnMentor } from './useOwnMentor'
+import WeeklyScheduleEditor from './WeeklyScheduleEditor.vue'
 
 const auth = useAuthStore()
 const { profile, save, publish, upload, remove } = useOwnMentor()
 const skills = useAllSkills()
+const schedule = useOwnAvailability(() => !!profile.data.value)
 
 const mentor = computed(() => profile.data.value ?? null)
 const loadError = computed(() => profile.error.value ?? skills.error.value)
@@ -85,6 +89,26 @@ async function togglePublished(): Promise<void> {
         :save="save.mutateAsync"
         @saved="message = { tone: 'success', text: 'Profile saved.' }"
       />
+
+      <template v-if="mentor">
+        <AlertMessage v-if="schedule.availability.error.value">
+          {{ toProblem(schedule.availability.error.value).detail }}
+        </AlertMessage>
+        <p v-else-if="schedule.availability.isPending.value" role="status" class="text-slate-600">
+          Loading your hours…
+        </p>
+        <template v-else-if="schedule.availability.data.value">
+          <WeeklyScheduleEditor
+            :availability="schedule.availability.data.value"
+            :save="schedule.saveWeekly.mutateAsync"
+          />
+          <OverridesEditor
+            :availability="schedule.availability.data.value"
+            :set="schedule.setOverrides.mutateAsync"
+            :clear="schedule.clearOverrides.mutateAsync"
+          />
+        </template>
+      </template>
     </template>
   </main>
 </template>

@@ -45,6 +45,8 @@ class MentorProfile(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     hourly_rate: Mapped[Decimal] = mapped_column(Numeric(8, 2))
     years_of_experience: Mapped[int] = mapped_column(SmallInteger)
     avatar_key: Mapped[str | None] = mapped_column(Text)
+    # IANA name; weekly availability is stored in this zone's wall-clock time.
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC", server_default="UTC")
     is_published: Mapped[bool] = mapped_column(default=False, server_default=false())
 
     # lazy="raise": a forgotten eager load fails loudly, instead of as an async I/O error.

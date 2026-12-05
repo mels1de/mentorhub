@@ -15,6 +15,7 @@ from app.db.redis import create_redis
 from app.db.session import create_engine, create_session_factory
 from app.integrations.storage.s3 import S3ObjectStorage
 from app.modules.auth import router as auth_router
+from app.modules.availability import router as availability_router
 from app.modules.mentors import router as mentors_router
 from app.modules.skills import router as skills_router
 from app.modules.users import router as users_router
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(users_router.router, prefix=API_PREFIX)
     app.include_router(skills_router.router, prefix=API_PREFIX)
     app.include_router(mentors_router.router, prefix=API_PREFIX)
+    app.include_router(availability_router.router, prefix=API_PREFIX)
     install_problem_openapi(app)
     # Before our middleware, so it is the innermost one.
     setup_metrics(app)
