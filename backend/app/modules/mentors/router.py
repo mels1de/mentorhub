@@ -1,8 +1,10 @@
 import uuid
 from datetime import timedelta
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
+from app.core.pagination import Page
 from app.core.rate_limit import rate_limit
 from app.modules.auth.dependencies import MentorUser
 from app.modules.mentors.models import MentorProfile
@@ -10,8 +12,10 @@ from app.modules.mentors.schemas import (
     AvatarConfirm,
     AvatarUpload,
     AvatarUploadRequest,
+    MentorCard,
     MentorProfileWrite,
     MentorRead,
+    MentorSearchParams,
     OwnMentorRead,
 )
 from app.modules.mentors.service import MentorService, MentorServiceDep
@@ -25,6 +29,14 @@ async def _own(profile: MentorProfile, mentors: MentorService) -> OwnMentorRead:
     read = OwnMentorRead.model_validate(profile)
     read.avatar_url = await mentors.avatar_url(profile)
     return read
+
+
+@router.get("")
+async def search_mentors(
+    params: Annotated[MentorSearchParams, Query()], mentors: MentorServiceDep
+) -> Page[MentorCard]:
+    """Published mentors. Results may be up to a few minutes old after an admin change."""
+    return await mentors.search(params)
 
 
 @router.get("/me")

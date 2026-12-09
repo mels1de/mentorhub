@@ -14,7 +14,7 @@ Use them as the starting point; `uv add` / `npm install` will pick the latest co
 | Pydantic / pydantic-settings | 2.14 / 2.16 | `SecretStr` for secrets; `NoDecode` + validator to accept comma-separated `CORS_ORIGINS`. |
 | SQLAlchemy | **2.1** (async) + asyncpg 0.32 | `async_sessionmaker(expire_on_commit=False)`; naming convention on `MetaData` for Alembic. |
 | Alembic | 1.20 | Async `env.py`; config in `[tool.alembic]` (no `alembic.ini`), URL from Settings, logs via structlog; ruff post-write hooks. PostGIS creates `spatial_ref_sys` in `public` → `include_name` filter, or autogenerate proposes dropping it. Models must be imported in `app/models.py`. |
-| Redis client | redis-py 8.1 (`redis.asyncio`) | |
+| Redis client | redis-py 8.1 (`redis.asyncio`) | Default retry policy (10 retries with backoff) replaced by one quick retry in `create_redis`. |
 | Celery | 5.7 | RabbitMQ broker, Redis result backend (DB 1; cache uses DB 0); `celery-types` for mypy. Queue layout: [ADR-0009](adr/0009-celery-queue-topology.md). |
 | structlog | 26.x | JSON in containers, console locally; route stdlib/uvicorn logs through it. |
 | Metrics | prometheus-fastapi-instrumentator 8.1 | `/metrics`, exclude `/health` and `/metrics` from instrumentation. |

@@ -333,6 +333,26 @@ export interface paths {
     patch: operations['update_skill_api_v1_skills__skill_id__patch']
     trace?: never
   }
+  '/api/v1/mentors': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Search Mentors
+     * @description Published mentors. Results may be up to a few minutes old after an admin change.
+     */
+    get: operations['search_mentors_api_v1_mentors_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/mentors/me': {
     parameters: {
       query?: never
@@ -610,6 +630,44 @@ export interface components {
        */
       windows: components['schemas']['AvailableWindow'][]
     }
+    /**
+     * MentorCard
+     * @description A catalog entry: the profile without the long text.
+     */
+    MentorCard: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Display Name */
+      display_name: string
+      /** Headline */
+      headline: string
+      /** Hourly Rate */
+      hourly_rate: string
+      /** Years Of Experience */
+      years_of_experience: number
+      /**
+       * Rating Avg
+       * @description 1.00-5.00; null until the first review.
+       */
+      rating_avg: string | null
+      /** Reviews Count */
+      reviews_count: number
+      /** Skills */
+      skills: components['schemas']['SkillRead'][]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Avatar Url
+       * @description Presigned, valid for a limited time.
+       */
+      avatar_url?: string | null
+    }
     /** MentorProfileWrite */
     MentorProfileWrite: {
       /** Display Name */
@@ -639,12 +697,17 @@ export interface components {
       display_name: string
       /** Headline */
       headline: string
-      /** Bio */
-      bio: string
       /** Hourly Rate */
       hourly_rate: string
       /** Years Of Experience */
       years_of_experience: number
+      /**
+       * Rating Avg
+       * @description 1.00-5.00; null until the first review.
+       */
+      rating_avg: string | null
+      /** Reviews Count */
+      reviews_count: number
       /** Skills */
       skills: components['schemas']['SkillRead'][]
       /**
@@ -657,7 +720,14 @@ export interface components {
        * @description Presigned, valid for a limited time.
        */
       avatar_url?: string | null
+      /** Bio */
+      bio: string
     }
+    /**
+     * MentorSort
+     * @enum {string}
+     */
+    MentorSort: 'relevance' | 'price_asc' | 'price_desc' | 'rating' | 'newest'
     /** OtpChallengeResponse */
     OtpChallengeResponse: {
       /**
@@ -725,12 +795,17 @@ export interface components {
       display_name: string
       /** Headline */
       headline: string
-      /** Bio */
-      bio: string
       /** Hourly Rate */
       hourly_rate: string
       /** Years Of Experience */
       years_of_experience: number
+      /**
+       * Rating Avg
+       * @description 1.00-5.00; null until the first review.
+       */
+      rating_avg: string | null
+      /** Reviews Count */
+      reviews_count: number
       /** Skills */
       skills: components['schemas']['SkillRead'][]
       /**
@@ -743,8 +818,26 @@ export interface components {
        * @description Presigned, valid for a limited time.
        */
       avatar_url?: string | null
+      /** Bio */
+      bio: string
       /** Is Published */
       is_published: boolean
+    }
+    /** Page[MentorCard] */
+    Page_MentorCard_: {
+      /** Items */
+      items: components['schemas']['MentorCard'][]
+      /**
+       * Total
+       * @description Number of items matching the query, across all pages.
+       */
+      total: number
+      /** Page */
+      page: number
+      /** Size */
+      size: number
+      /** Pages */
+      pages: number
     }
     /** Page[SkillRead] */
     Page_SkillRead_: {
@@ -871,6 +964,11 @@ export interface components {
        */
       is_active?: boolean | null
     }
+    /**
+     * SkillsMode
+     * @enum {string}
+     */
+    SkillsMode: 'any' | 'all'
     /** TimeWindow */
     TimeWindow: {
       /**
@@ -1685,6 +1783,50 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SkillRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  search_mentors_api_v1_mentors_get: {
+    parameters: {
+      query?: {
+        /** @description Page number, starting at 1. */
+        page?: number
+        /** @description Items per page. */
+        size?: number
+        /** @description Name or headline; tolerates typos. */
+        q?: string | null
+        skill_ids?: string[]
+        /** @description Match any or all of skill_ids. */
+        skills_mode?: components['schemas']['SkillsMode']
+        min_price?: number | string | null
+        max_price?: number | string | null
+        min_rating?: number | string | null
+        /** @description Default: relevance with q, else newest. */
+        sort?: components['schemas']['MentorSort'] | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_MentorCard_']
         }
       }
       /** @description Validation Error */

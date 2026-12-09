@@ -5,9 +5,12 @@ from typing import Annotated
 
 import structlog
 from fastapi import Depends
+from pydantic import TypeAdapter
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import CacheDep, VersionedCache
+from app.core.pagination import Page
 from app.db.session import SessionDep
 from app.integrations.dependencies import ObjectStorageDep
 from app.integrations.exceptions import IntegrationError
@@ -22,23 +25,50 @@ from app.modules.mentors.exceptions import (
 from app.modules.mentors.images import EXTENSIONS, SIGNATURE_LENGTH, ImageType, detect_image_type
 from app.modules.mentors.models import MentorProfile
 from app.modules.mentors.repository import MentorRepository
-from app.modules.mentors.schemas import MAX_AVATAR_BYTES, MentorProfileWrite
+from app.modules.mentors.schemas import (
+    MAX_AVATAR_BYTES,
+    MentorCard,
+    MentorProfileWrite,
+    MentorSearchParams,
+)
 from app.modules.skills.models import Skill
 from app.modules.skills.service import SkillService, SkillServiceDep
 from app.modules.users.models import User
 
 UPLOAD_URL_TTL = timedelta(minutes=5)
 AVATAR_URL_TTL = timedelta(hours=1)
+# Cached pages hold presigned avatar URLs: the cache TTL must stay well below AVATAR_URL_TTL.
+CATALOG_CACHE = "mentor-catalog"
+_CATALOG_PAGE = TypeAdapter(Page[MentorCard])
 
 logger = structlog.stdlib.get_logger(__name__)
 
 
 class MentorService:
-    def __init__(self, session: AsyncSession, skills: SkillService, storage: ObjectStorage) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        skills: SkillService,
+        storage: ObjectStorage,
+        cache: VersionedCache,
+    ) -> None:
         self.session = session
         self.repo = MentorRepository(session)
         self.skills = skills
         self.storage = storage
+        self.cache = cache
+
+    async def search(self, params: MentorSearchParams) -> Page[MentorCard]:
+        async def load() -> Page[MentorCard]:
+            profiles, total = await self.repo.search(params)
+            cards = []
+            for profile in profiles:
+                card = MentorCard.model_validate(profile)
+                card.avatar_url = await self.avatar_url(profile)
+                cards.append(card)
+            return Page.create(cards, total, params)
+
+        return await self.cache.get_or_load(CATALOG_CACHE, params, _CATALOG_PAGE, load)
 
     async def get_published(self, mentor_id: uuid.UUID) -> MentorProfile:
         profile = await self.repo.get_published(mentor_id)
@@ -71,6 +101,7 @@ class MentorService:
             # Two first saves at once: user_id is unique.
             await self.session.rollback()
             raise MentorProfileConflictError("The profile was just created. Reload it.") from exc
+        await self.cache.invalidate(CATALOG_CACHE)
         return profile
 
     async def publish(self, user: User) -> MentorProfile:
@@ -112,6 +143,7 @@ class MentorService:
             raise InvalidAvatarError("The file changed during the upload. Try again.")
         previous, profile.avatar_key = profile.avatar_key, key
         await self.session.commit()
+        await self.cache.invalidate(CATALOG_CACHE)
         await self._discard(source, previous)
         return profile
 
@@ -119,6 +151,7 @@ class MentorService:
         profile = await self.get_own(user, for_update=True)
         previous, profile.avatar_key = profile.avatar_key, None
         await self.session.commit()
+        await self.cache.invalidate(CATALOG_CACHE)
         await self._discard(previous)
 
     async def avatar_url(self, profile: MentorProfile) -> str | None:
@@ -130,6 +163,7 @@ class MentorService:
         profile = await self.get_own(user, for_update=True)
         profile.is_published = published
         await self.session.commit()
+        await self.cache.invalidate(CATALOG_CACHE)
         return profile
 
     async def _resolve_skills(
@@ -165,9 +199,9 @@ def _upload_key(user_id: uuid.UUID, upload_id: uuid.UUID) -> str:
 
 
 def get_mentor_service(
-    session: SessionDep, skills: SkillServiceDep, storage: ObjectStorageDep
+    session: SessionDep, skills: SkillServiceDep, storage: ObjectStorageDep, cache: CacheDep
 ) -> MentorService:
-    return MentorService(session, skills, storage)
+    return MentorService(session, skills, storage, cache)
 
 
 MentorServiceDep = Annotated[MentorService, Depends(get_mentor_service)]
