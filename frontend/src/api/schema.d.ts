@@ -443,10 +443,102 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/mentors/me/availability': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Own Availability */
+    get: operations['read_own_availability_api_v1_mentors_me_availability_get']
+    /**
+     * Save Weekly Schedule
+     * @description Replace the time zone and all weekly windows. Overrides keep their local times.
+     */
+    put: operations['save_weekly_schedule_api_v1_mentors_me_availability_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/me/availability/overrides': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Set Overrides
+     * @description Replace the windows of every date in the range; no windows = days off.
+     */
+    put: operations['set_overrides_api_v1_mentors_me_availability_overrides_put']
+    post?: never
+    /**
+     * Clear Overrides
+     * @description Return the dates in the range to the weekly schedule.
+     */
+    delete: operations['clear_overrides_api_v1_mentors_me_availability_overrides_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/{mentor_id}/availability': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Mentor Availability
+     * @description Free time of a published mentor in [start, end), at most 62 days, past times cut off.
+     *
+     *     Bounded by the range instead of paginated: one page per calendar view.
+     */
+    get: operations['read_mentor_availability_api_v1_mentors__mentor_id__availability_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AvailabilityRead */
+    AvailabilityRead: {
+      /** Timezone */
+      timezone: string
+      /** Weekly */
+      weekly: components['schemas']['WeeklyWindow'][]
+      /**
+       * Overrides
+       * @description From today on, in the mentor's zone.
+       */
+      overrides: components['schemas']['OverrideRead'][]
+    }
+    /** AvailableWindow */
+    AvailableWindow: {
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string
+      /**
+       * End
+       * Format: date-time
+       */
+      end: string
+    }
     /** AvatarConfirm */
     AvatarConfirm: {
       /**
@@ -508,6 +600,16 @@ export interface components {
     }
     LoginResponse:
       components['schemas']['TokenResponse'] | components['schemas']['OtpChallengeResponse']
+    /** MentorAvailability */
+    MentorAvailability: {
+      /** Timezone */
+      timezone: string
+      /**
+       * Windows
+       * @description Free time in UTC, sorted, merged.
+       */
+      windows: components['schemas']['AvailableWindow'][]
+    }
     /** MentorProfileWrite */
     MentorProfileWrite: {
       /** Display Name */
@@ -582,6 +684,35 @@ export interface components {
       challenge_id: string
       /** Code */
       code: string
+    }
+    /** OverrideRead */
+    OverrideRead: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Windows */
+      windows: components['schemas']['TimeWindow'][]
+    }
+    /** OverrideWrite */
+    OverrideWrite: {
+      /**
+       * Start Date
+       * Format: date
+       */
+      start_date: string
+      /**
+       * End Date
+       * Format: date
+       * @description Inclusive.
+       */
+      end_date: string
+      /**
+       * Windows
+       * @description Applied to every date in the range; empty = day off.
+       */
+      windows: components['schemas']['TimeWindow'][]
     }
     /** OwnMentorRead */
     OwnMentorRead: {
@@ -740,6 +871,19 @@ export interface components {
        */
       is_active?: boolean | null
     }
+    /** TimeWindow */
+    TimeWindow: {
+      /**
+       * Start
+       * @example 18:30
+       */
+      start: string
+      /**
+       * End
+       * @example 18:30
+       */
+      end: string
+    }
     /** TokenResponse */
     TokenResponse: {
       /**
@@ -796,6 +940,34 @@ export interface components {
      * @enum {string}
      */
     UserRole: 'mentee' | 'mentor' | 'admin'
+    /** WeeklyScheduleWrite */
+    WeeklyScheduleWrite: {
+      /**
+       * Timezone
+       * @example Europe/Kyiv
+       */
+      timezone: string
+      /** Weekly */
+      weekly: components['schemas']['WeeklyWindow'][]
+    }
+    /** WeeklyWindow */
+    WeeklyWindow: {
+      /**
+       * Start
+       * @example 18:30
+       */
+      start: string
+      /**
+       * End
+       * @example 18:30
+       */
+      end: string
+      /**
+       * Weekday
+       * @description 0 = Monday … 6 = Sunday.
+       */
+      weekday: number
+    }
     /** FieldError */
     FieldError: {
       /** Loc */
@@ -1721,6 +1893,159 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MentorRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_own_availability_api_v1_mentors_me_availability_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvailabilityRead']
+        }
+      }
+    }
+  }
+  save_weekly_schedule_api_v1_mentors_me_availability_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WeeklyScheduleWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvailabilityRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  set_overrides_api_v1_mentors_me_availability_overrides_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OverrideWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvailabilityRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  clear_overrides_api_v1_mentors_me_availability_overrides_delete: {
+    parameters: {
+      query: {
+        start_date: string
+        /** @description Inclusive. */
+        end_date: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvailabilityRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_mentor_availability_api_v1_mentors__mentor_id__availability_get: {
+    parameters: {
+      query: {
+        start: string
+        end: string
+      }
+      header?: never
+      path: {
+        mentor_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MentorAvailability']
         }
       }
       /** @description Validation Error */
