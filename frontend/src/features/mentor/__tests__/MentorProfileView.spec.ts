@@ -34,6 +34,8 @@ const profile: mentorsApi.OwnMentor = {
   bio: 'Hello',
   hourly_rate: '45.50',
   years_of_experience: 8,
+  rating_avg: null,
+  reviews_count: 0,
   skills: [python],
   created_at: '2026-11-29T10:00:00Z',
   avatar_url: null,
