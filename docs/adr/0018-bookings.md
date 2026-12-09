@@ -18,8 +18,8 @@ never get the same hour, even when their requests arrive at the same moment.
    real connections through both outcomes.
 3. **Pending bookings hold the time** (partial constraint); cancelled and expired ones free it.
 4. **The state machine is a table** in `bookings/states.py`: `(status, action) →
-   (new status, allowed actors, time rule)`. `apply()` is pure and raises `WrongState` →
-   409, `WrongActor` → 403, `WrongTime` → 422. Transitions lock the row
+   (new status, allowed actors, time rule)`. `apply()` is pure and raises `WrongStateError` →
+   409, `WrongActorError` → 403, `WrongTimeError` → 422. Transitions lock the row
    (`SELECT … FOR UPDATE OF bookings`), so "mentor confirms" and "mentee cancels" at once run
    one after the other.
 
