@@ -57,3 +57,20 @@ def _merge(intervals: list[Interval]) -> list[Interval]:
         else:
             merged.append(interval)
     return merged
+
+
+def subtract(free: list[Interval], busy: Sequence[Interval]) -> list[Interval]:
+    """Parts of the sorted, disjoint `free` intervals not covered by any of `busy`."""
+    taken = sorted(busy, key=lambda i: i.start)
+    result: list[Interval] = []
+    for interval in free:
+        start = interval.start
+        for block in taken:
+            if block.end <= start or block.start >= interval.end:
+                continue
+            if block.start > start:
+                result.append(Interval(start, block.start))
+            start = max(start, block.end)
+        if start < interval.end:
+            result.append(Interval(start, interval.end))
+    return result

@@ -1,7 +1,6 @@
-import uuid
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -15,17 +14,14 @@ from app.modules.availability.repository import AvailabilityRepository
 from app.modules.availability.schemas import (
     OVERRIDE_HORIZON_DAYS,
     AvailabilityRead,
-    AvailableWindow,
     DateRange,
-    MentorAvailability,
     OverrideRead,
     OverrideWrite,
     TimeWindow,
     WeeklyScheduleWrite,
     WeeklyWindow,
-    WindowsQuery,
 )
-from app.modules.availability.slots import Window, expand
+from app.modules.availability.slots import Interval, Window, expand
 from app.modules.mentors.models import MentorProfile
 from app.modules.mentors.service import MentorService, MentorServiceDep
 from app.modules.users.models import User
@@ -83,26 +79,18 @@ class AvailabilityService:
         await self.session.commit()
         return await self._read(profile)
 
-    async def windows(self, mentor_id: uuid.UUID, query: WindowsQuery) -> MentorAvailability:
-        profile = await self.mentors.get_published(mentor_id)
+    async def working_hours(
+        self, profile: MentorProfile, start: datetime, end: datetime
+    ) -> list[Interval]:
+        """The mentor's hours in [start, end) as UTC intervals, bookings not subtracted."""
         tz = ZoneInfo(profile.timezone)
-        start, end = max(query.start, datetime.now(UTC)), query.end
-        if start >= end:
-            return MentorAvailability(timezone=profile.timezone, windows=[])
-
         weekly: defaultdict[int, list[Window]] = defaultdict(list)
         for rule in await self.repo.rules(profile.id):
             weekly[rule.weekday].append((rule.start_minute, rule.end_minute))
         rows = await self.repo.overrides(
             profile.id, start.astimezone(tz).date(), end.astimezone(tz).date()
         )
-        intervals = expand(
-            tz=tz, weekly=weekly, overrides=_override_windows(rows), start=start, end=end
-        )
-        return MentorAvailability(
-            timezone=profile.timezone,
-            windows=[AvailableWindow(start=i.start, end=i.end) for i in intervals],
-        )
+        return expand(tz=tz, weekly=weekly, overrides=_override_windows(rows), start=start, end=end)
 
     async def _read(self, profile: MentorProfile) -> AvailabilityRead:
         today = _today(profile)
