@@ -26,6 +26,13 @@ async function logout(): Promise<void> {
       <RouterLink :to="{ name: 'catalog' }" class="hover:underline">Find a mentor</RouterLink>
       <component :is="DevHeaderLinks" v-if="DevHeaderLinks" />
       <template v-if="auth.isAuthenticated">
+        <RouterLink
+          v-if="auth.hasRole('mentee', 'mentor')"
+          :to="{ name: 'bookings' }"
+          class="hover:underline"
+        >
+          My bookings
+        </RouterLink>
         <RouterLink :to="{ name: 'account' }" class="hover:underline">Account</RouterLink>
         <RouterLink
           v-if="auth.hasRole('mentor')"
