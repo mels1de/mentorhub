@@ -1,4 +1,3 @@
-import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Query
@@ -7,10 +6,8 @@ from app.modules.auth.dependencies import MentorUser
 from app.modules.availability.schemas import (
     AvailabilityRead,
     DateRange,
-    MentorAvailability,
     OverrideWrite,
     WeeklyScheduleWrite,
-    WindowsQuery,
 )
 from app.modules.availability.service import AvailabilityServiceDep
 
@@ -48,16 +45,3 @@ async def clear_overrides(
 ) -> AvailabilityRead:
     """Return the dates in the range to the weekly schedule."""
     return await availability.clear_overrides(user, dates)
-
-
-@router.get("/{mentor_id}/availability")
-async def read_mentor_availability(
-    mentor_id: uuid.UUID,
-    query: Annotated[WindowsQuery, Query()],
-    availability: AvailabilityServiceDep,
-) -> MentorAvailability:
-    """Free time of a published mentor in [start, end), at most 62 days, past times cut off.
-
-    Bounded by the range instead of paginated: one page per calendar view.
-    """
-    return await availability.windows(mentor_id, query)
