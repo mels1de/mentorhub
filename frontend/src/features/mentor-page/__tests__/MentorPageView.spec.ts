@@ -1,14 +1,17 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { AxiosError, type AxiosResponse } from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import * as bookingsApi from '@/api/bookings'
 import * as mentorsApi from '@/api/mentors'
 
 import MentorPageView from '../MentorPageView.vue'
 
 vi.mock('@/api/mentors')
+vi.mock('@/api/bookings')
 const mentors = vi.mocked(mentorsApi)
 
 const olena: mentorsApi.Mentor = {
@@ -36,9 +39,16 @@ function review(id: string, rating: number): mentorsApi.Review {
 }
 
 async function mountPage() {
+  setActivePinia(createPinia())
+  vi.mocked(bookingsApi).fetchFreeTime.mockResolvedValue({ timezone: 'UTC', windows: [] })
+  const stub = { template: '<div />' }
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/mentors', name: 'catalog', component: { template: '<div />' } }],
+    routes: [
+      { path: '/mentors', name: 'catalog', component: stub },
+      { path: '/login', name: 'login', component: stub },
+      { path: '/bookings', name: 'bookings', component: stub },
+    ],
   })
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = mount(MentorPageView, {
@@ -66,6 +76,7 @@ describe('MentorPageView', () => {
     expect(wrapper.get('img').attributes('src')).toBe('https://s3.test/a.png')
     expect(wrapper.get('[data-testid=bio]').text()).toContain('Line two.')
     expect(wrapper.findAll('[data-testid=review]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid=booking-panel]').exists()).toBe(true)
 
     await wrapper
       .findAll('button')
