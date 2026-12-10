@@ -27,6 +27,12 @@ export const router = createRouter({
       meta: { requiresAuth: true, roles: ['mentee', 'mentor'] },
     },
     {
+      path: '/notifications',
+      name: 'notifications',
+      component: () => import('@/features/notifications/NotificationsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/LoginView.vue'),

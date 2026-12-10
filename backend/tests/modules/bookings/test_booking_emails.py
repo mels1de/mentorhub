@@ -3,12 +3,15 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.modules.bookings.email_jobs import SUBJECTS, send_booking_email
+from app.modules.bookings.email_jobs import SUBJECTS, deliver_booking_event
 from app.modules.bookings.events import BookingEvent
 from app.modules.bookings.models import BookingStatus, Party
+from app.modules.mentors.models import MentorProfile
+from app.modules.notifications.models import Notification
 from app.modules.users.models import User
 from tests.fakes import FakeBookingNotifier, FakeEmailSender
 from tests.modules.auth.helpers import bearer, create_user, login
@@ -22,6 +25,11 @@ KYIV_WEEK = {
 }
 
 type Headers = dict[str, str]
+
+
+async def mentor_user(session: AsyncSession, mentor_id: str) -> User:
+    profile = await session.get_one(MentorProfile, uuid.UUID(mentor_id))
+    return await session.get_one(User, profile.user_id)
 
 
 @pytest.fixture
@@ -84,7 +92,7 @@ async def test_the_right_person_gets_the_email(
     await db_session.flush()
     sender = FakeEmailSender()
 
-    sent = await send_booking_email(
+    sent = await deliver_booking_event(
         booking.id, event, session=db_session, sender=sender, settings=settings
     )
 
@@ -108,6 +116,33 @@ async def test_nothing_is_sent_for_a_missing_booking_or_inactive_recipient(
     await db_session.flush()
 
     kwargs: dict[str, Any] = {"session": db_session, "sender": sender, "settings": settings}
-    assert not await send_booking_email(uuid.uuid4(), BookingEvent.CONFIRMED, **kwargs)
-    assert not await send_booking_email(booking.id, BookingEvent.CONFIRMED, **kwargs)
+    assert not await deliver_booking_event(uuid.uuid4(), BookingEvent.CONFIRMED, **kwargs)
+    assert not await deliver_booking_event(booking.id, BookingEvent.CONFIRMED, **kwargs)
     assert sender.outbox == []
+
+
+async def test_delivery_also_notifies_in_app_and_a_retry_adds_nothing(
+    db_session: AsyncSession,
+    settings: Settings,
+    mentor: tuple[str, Headers],
+    mentee: tuple[User, Headers],
+) -> None:
+    booking = await insert(db_session, mentor[0], mentee[0], at(2, 8), BookingStatus.CONFIRMED)
+    kwargs: dict[str, Any] = {
+        "session": db_session,
+        "sender": FakeEmailSender(),
+        "settings": settings,
+    }
+
+    await deliver_booking_event(booking.id, BookingEvent.REMINDER_1H, **kwargs)
+    await deliver_booking_event(booking.id, BookingEvent.REMINDER_1H, **kwargs)  # a Celery retry
+
+    rows = (await db_session.scalars(select(Notification).order_by(Notification.title))).all()
+    assert [(n.title, n.link) for n in rows] == [
+        ("Session in an hour", "/bookings"),
+        ("Session with Olena K. in an hour", "/bookings"),
+    ]
+    assert {n.user_id for n in rows} == {
+        mentee[0].id,
+        (await mentor_user(db_session, mentor[0])).id,
+    }

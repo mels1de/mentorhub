@@ -27,3 +27,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0019](0019-reviews-and-rating.md) | Reviews: one per completed booking, rating recomputed under a profile row lock | Accepted |
 | [0020](0020-email-templates-and-booking-emails.md) | Jinja2 email templates; booking emails through Celery with ids only | Accepted |
 | [0021](0021-periodic-booking-jobs.md) | Periodic booking jobs: one UPDATE … RETURNING per step, SKIP LOCKED reminder claims | Accepted |
+| [0022](0022-in-app-notifications.md) | In-app notifications: stored text, deduplicated delivery, polled unread badge | Accepted |
