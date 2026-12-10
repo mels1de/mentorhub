@@ -12,7 +12,7 @@ layout, and user content (names, notes, reasons) must not be able to inject mark
    template and checks that each has both versions.
 2. **Booking events** `requested → mentor`, `confirmed`/`declined`/`completed → mentee`,
    `cancelled → the other side`. `BookingService` calls a `BookingNotifier` port after the
-   commit; the Celery implementation enqueues `emails.send_booking_email(booking_id, event)`
+   commit; the Celery implementation enqueues `emails.booking_event(booking_id, event)`
    on the `emails` queue. Only ids travel through RabbitMQ, as in ADR-0011: the worker
    loads names, addresses and notes itself.
 3. **Times are shown in the mentor's zone**, labelled with it ("18:00–19:00 (Europe/Kyiv

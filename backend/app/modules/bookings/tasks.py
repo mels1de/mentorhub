@@ -13,7 +13,7 @@ from app.worker.runtime import task_resources
 
 async def _run(booking_id: uuid.UUID, event: BookingEvent, settings: Settings) -> bool:
     async with task_resources(settings) as resources:
-        return await email_jobs.send_booking_email(
+        return await email_jobs.deliver_booking_event(
             booking_id,
             event,
             session=resources.session,
@@ -23,14 +23,15 @@ async def _run(booking_id: uuid.UUID, event: BookingEvent, settings: Settings) -
 
 
 @celery_app.task(
-    name="emails.send_booking_email",
+    # On the emails queue: most of the work is SMTP, retried like the other emails.
+    name="emails.booking_event",
     autoretry_for=(IntegrationUnavailableError,),
     retry_backoff=60,
     retry_backoff_max=1800,
     retry_jitter=True,
     max_retries=5,
 )
-def send_booking_email(booking_id: str, event: str) -> bool:
+def deliver_booking_event(booking_id: str, event: str) -> bool:
     return asyncio.run(_run(uuid.UUID(booking_id), BookingEvent(event), get_settings()))
 
 

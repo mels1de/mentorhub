@@ -14,7 +14,7 @@ class CeleryBookingNotifier:
 
         try:
             # Only ids travel through the broker: no names, emails or notes in RabbitMQ/Flower.
-            await run_in_threadpool(tasks.send_booking_email.delay, str(booking_id), event.value)
+            await run_in_threadpool(tasks.deliver_booking_event.delay, str(booking_id), event.value)
         except Exception:
             # The booking is committed; a lost email must not turn it into a 500. The
             # transactional outbox (Phase 3) removes this gap.

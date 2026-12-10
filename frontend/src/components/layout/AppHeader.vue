@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { DevHeaderLinks } from '@/components/dev'
+import NotificationBell from '@/features/notifications/NotificationBell.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -55,7 +56,8 @@ async function logout(): Promise<void> {
         >
           Skills
         </RouterLink>
-        <span class="ml-auto text-slate-500">{{ auth.user?.email }}</span>
+        <span class="ml-auto"><NotificationBell /></span>
+        <span class="text-slate-500">{{ auth.user?.email }}</span>
         <button type="button" class="text-slate-700 hover:underline" @click="logout">
           Log out
         </button>
