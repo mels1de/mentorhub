@@ -4,6 +4,7 @@ import { ref } from 'vue'
 
 import { resendOtp, type OtpChallenge } from '@/api/auth'
 import { toProblem } from '@/api/problem'
+import { DevMailboxHint } from '@/components/dev'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextField from '@/components/ui/TextField.vue'
@@ -63,6 +64,7 @@ async function resend(): Promise<void> {
       We sent a 6-digit code to your email. It is valid for
       {{ Math.round(challenge.expires_in / 60) }} minutes.
     </p>
+    <component :is="DevMailboxHint" v-if="DevMailboxHint" />
     <AlertMessage v-if="serverError">{{ serverError }}</AlertMessage>
     <AlertMessage v-if="notice" tone="success">{{ notice }}</AlertMessage>
     <TextField

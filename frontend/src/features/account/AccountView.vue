@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 
 import { resendVerification, setTwoFactor } from '@/api/auth'
 import { toProblem } from '@/api/problem'
+import { DevMailboxHint } from '@/components/dev'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextField from '@/components/ui/TextField.vue'
@@ -86,6 +87,7 @@ async function logoutEverywhere(): Promise<void> {
       >
         Resend confirmation link
       </BaseButton>
+      <component :is="DevMailboxHint" v-if="DevMailboxHint && !auth.user.is_email_verified" />
     </section>
 
     <section class="space-y-3 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">

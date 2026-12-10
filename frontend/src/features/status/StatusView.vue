@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { DevToolsList } from '@/components/dev'
+
 import { useReadiness } from './useReadiness'
 
 const { data, isPending, isError, dataUpdatedAt, errorUpdatedAt } = useReadiness()
@@ -61,5 +63,6 @@ const checkedAt = computed(() => {
     <p v-if="checkedAt" class="mt-3 text-sm text-slate-500">
       Last checked at {{ checkedAt }} · refreshes every 10 s
     </p>
+    <component :is="DevToolsList" v-if="DevToolsList" />
   </main>
 </template>
