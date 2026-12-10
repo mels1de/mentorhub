@@ -70,7 +70,7 @@ jobs:
       - run: npx vitest run
       - run: npm run build-only
       - name: No dev-only tools in the production bundle
-        run: "! grep -rlE 'localhost:(8025|15673|19001)' dist"
+        run: "! grep -rlE 'localhost:(8025|15555|15673|19001)' dist"
 
   workflows:
     runs-on: ubuntu-latest

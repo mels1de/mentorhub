@@ -119,7 +119,10 @@ Because the password is public, the seed refuses to run unless `ENVIRONMENT=loca
 ### Dev tools
 
 In `make fe-dev` the header links the local mailbox (Mailpit) and a dev tools list on the
-status page (Swagger, RabbitMQ, RustFS). Production bundles don't contain these links.
+status page (Swagger, Flower, RabbitMQ, RustFS). Production bundles don't contain these links.
+
+Flower (http://localhost:15555) shows Celery workers and every task with its arguments,
+runtime and result: booking emails, reminders and the 5-minute maintenance jobs.
 
 ## API types for the frontend
 
