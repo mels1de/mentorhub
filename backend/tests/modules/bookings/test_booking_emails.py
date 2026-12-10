@@ -13,7 +13,7 @@ from app.modules.bookings.models import BookingStatus, Party
 from app.modules.mentors.models import MentorProfile
 from app.modules.notifications.models import Notification
 from app.modules.users.models import User
-from tests.fakes import FakeBookingNotifier, FakeEmailSender
+from tests.fakes import FakeBookingNotifier, FakeEmailSender, FakePublisher
 from tests.modules.auth.helpers import bearer, create_user, login
 from tests.modules.bookings.test_bookings_api import at, book, insert, make_mentor
 
@@ -92,8 +92,9 @@ async def test_the_right_person_gets_the_email(
     await db_session.flush()
     sender = FakeEmailSender()
 
+    publisher = FakePublisher()
     sent = await deliver_booking_event(
-        booking.id, event, session=db_session, sender=sender, settings=settings
+        booking.id, event, session=db_session, sender=sender, settings=settings, publisher=publisher
     )
 
     assert sent
@@ -102,6 +103,7 @@ async def test_the_right_person_gets_the_email(
     # 08:00 UTC is 10:00 in Kyiv in winter: times are shown in the mentor's zone.
     assert "10:00-11:00 (Europe/Kyiv time)" in message.text
     assert "Olena K." in message.text
+    assert [m["type"] for _, m in publisher.messages] == ["notification"] * len(sender.outbox)
 
 
 async def test_nothing_is_sent_for_a_missing_booking_or_inactive_recipient(
@@ -115,7 +117,12 @@ async def test_nothing_is_sent_for_a_missing_booking_or_inactive_recipient(
     mentee[0].is_active = False
     await db_session.flush()
 
-    kwargs: dict[str, Any] = {"session": db_session, "sender": sender, "settings": settings}
+    kwargs: dict[str, Any] = {
+        "session": db_session,
+        "sender": sender,
+        "settings": settings,
+        "publisher": FakePublisher(),
+    }
     assert not await deliver_booking_event(uuid.uuid4(), BookingEvent.CONFIRMED, **kwargs)
     assert not await deliver_booking_event(booking.id, BookingEvent.CONFIRMED, **kwargs)
     assert sender.outbox == []
@@ -132,6 +139,7 @@ async def test_delivery_also_notifies_in_app_and_a_retry_adds_nothing(
         "session": db_session,
         "sender": FakeEmailSender(),
         "settings": settings,
+        "publisher": FakePublisher(),
     }
 
     await deliver_booking_event(booking.id, BookingEvent.REMINDER_1H, **kwargs)

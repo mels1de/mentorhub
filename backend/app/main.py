@@ -22,6 +22,7 @@ from app.modules.notifications import router as notifications_router
 from app.modules.reviews import router as reviews_router
 from app.modules.skills import router as skills_router
 from app.modules.users import router as users_router
+from app.realtime import router as realtime_router
 
 API_PREFIX = "/api/v1"
 
@@ -64,6 +65,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(bookings_router.router, prefix=API_PREFIX)
     app.include_router(reviews_router.router, prefix=API_PREFIX)
     app.include_router(notifications_router.router, prefix=API_PREFIX)
+    app.include_router(realtime_router.router, prefix=API_PREFIX)
+    app.include_router(realtime_router.ws_router)
     install_problem_openapi(app)
     # Before our middleware, so it is the innermost one.
     setup_metrics(app)

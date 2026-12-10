@@ -773,6 +773,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/realtime/ticket': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Issue Ticket */
+    post: operations['issue_ticket_api_v1_realtime_ticket_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1403,6 +1420,16 @@ export interface components {
      * @enum {string}
      */
     SkillsMode: 'any' | 'all'
+    /** Ticket */
+    Ticket: {
+      /** Ticket */
+      ticket: string
+      /**
+       * Expires In
+       * @description Seconds. Use it once, to open /ws/events?ticket=…
+       */
+      expires_in: number
+    }
     /** TimeWindow */
     TimeWindow: {
       /**
@@ -3140,6 +3167,26 @@ export interface operations {
         }
         content: {
           'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  issue_ticket_api_v1_realtime_ticket_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Ticket']
         }
       }
     }

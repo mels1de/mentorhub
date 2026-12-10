@@ -5,6 +5,7 @@ import uuid
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
+from typing import Any
 
 from app.integrations.ports import (
     CaptchaResult,
@@ -141,3 +142,11 @@ class FakeBookingNotifier:
 
     async def booking_changed(self, booking_id: uuid.UUID, event: BookingEvent) -> None:
         self.events.append((booking_id, event))
+
+
+@dataclass
+class FakePublisher:
+    messages: list[tuple[uuid.UUID, dict[str, Any]]] = field(default_factory=list)
+
+    async def publish(self, user_id: uuid.UUID, message: dict[str, Any]) -> None:
+        self.messages.append((user_id, message))

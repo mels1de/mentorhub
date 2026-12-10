@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import AppHeader from '@/components/layout/AppHeader.vue'
 import InactivityGuard from '@/features/auth/InactivityGuard.vue'
+import RealtimeConnection from '@/features/realtime/RealtimeConnection.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -26,5 +27,6 @@ watch(
     <AppHeader />
     <RouterView />
     <InactivityGuard v-if="auth.isAuthenticated" />
+    <RealtimeConnection />
   </div>
 </template>
