@@ -11,3 +11,5 @@ tests
 .env.*
 Dockerfile
 .dockerignore
+# Demo data with a known password: local development only, never in an image.
+app/seed
