@@ -130,6 +130,18 @@ booking).
 `422`. The action is not allowed at this time: confirming or cancelling after the start,
 completing before the end.
 
+## review_not_found
+`404`. No such review, or the booking has no review yet.
+
+## review_exists
+`409`. This booking already has a review.
+
+## review_not_allowed
+`422`. Only a completed session can be reviewed.
+
+## review_locked
+`422`. A review can be changed or deleted only within 7 days of writing it.
+
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.
 

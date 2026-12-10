@@ -1,0 +1,39 @@
+import uuid
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.pagination import CursorParams
+from app.db.pagination import paginate_keyset
+from app.modules.reviews.models import Review
+
+
+class ReviewRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def get(self, review_id: uuid.UUID) -> Review | None:
+        return await self.session.get(Review, review_id)
+
+    async def get_by_booking(self, booking_id: uuid.UUID) -> Review | None:
+        return await self.session.scalar(select(Review).where(Review.booking_id == booking_id))
+
+    def add(self, review: Review) -> None:
+        self.session.add(review)
+
+    async def delete(self, review: Review) -> None:
+        await self.session.delete(review)
+
+    async def aggregate(self, mentor_id: uuid.UUID) -> tuple[Decimal | None, int]:
+        stmt = select(func.avg(Review.rating), func.count()).where(Review.mentor_id == mentor_id)
+        average, count = (await self.session.execute(stmt)).one()
+        return average, count
+
+    async def page(
+        self, mentor_id: uuid.UUID, params: CursorParams
+    ) -> tuple[list[Review], str | None]:
+        stmt = select(Review).where(Review.mentor_id == mentor_id)
+        return await paginate_keyset(
+            self.session, stmt, params, order_by=[Review.created_at, Review.id]
+        )

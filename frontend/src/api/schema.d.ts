@@ -640,6 +640,68 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/bookings/{booking_id}/review': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Booking Review */
+    get: operations['read_booking_review_api_v1_bookings__booking_id__review_get']
+    put?: never
+    /**
+     * Create Review
+     * @description Review a completed session; one review per booking.
+     */
+    post: operations['create_review_api_v1_bookings__booking_id__review_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/reviews/{review_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Update Review
+     * @description The author may change a review for 7 days after writing it.
+     */
+    put: operations['update_review_api_v1_reviews__review_id__put']
+    post?: never
+    /** Delete Review */
+    delete: operations['delete_review_api_v1_reviews__review_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/mentors/{mentor_id}/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Mentor Reviews
+     * @description Newest first.
+     */
+    get: operations['list_mentor_reviews_api_v1_mentors__mentor_id__reviews_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -778,6 +840,18 @@ export interface components {
     CursorPage_BookingRead_: {
       /** Items */
       items: components['schemas']['BookingRead'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
+    /** CursorPage[ReviewRead] */
+    CursorPage_ReviewRead_: {
+      /** Items */
+      items: components['schemas']['ReviewRead'][]
       /**
        * Next Cursor
        * @description Pass as `cursor` to get the next page.
@@ -1119,6 +1193,38 @@ export interface components {
       password: string
       /** @default mentee */
       role: components['schemas']['SelfRegistrationRole']
+    }
+    /**
+     * ReviewRead
+     * @description Public: no mentee identity, accounts have no display name and emails are personal data.
+     */
+    ReviewRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Rating */
+      rating: number
+      /** Comment */
+      comment: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
+    /** ReviewWrite */
+    ReviewWrite: {
+      /** Rating */
+      rating: number
+      /** Comment */
+      comment?: string | null
     }
     /** @enum {string} */
     SelfRegistrationRole: 'mentee' | 'mentor'
@@ -2636,6 +2742,172 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_booking_review_api_v1_bookings__booking_id__review_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  create_review_api_v1_bookings__booking_id__review_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  update_review_api_v1_reviews__review_id__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        review_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReviewWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  delete_review_api_v1_reviews__review_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        review_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_mentor_reviews_api_v1_mentors__mentor_id__reviews_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+      }
+      header?: never
+      path: {
+        mentor_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_ReviewRead_']
         }
       }
       /** @description Validation Error */
