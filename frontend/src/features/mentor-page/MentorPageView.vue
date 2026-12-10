@@ -8,6 +8,7 @@ import { toProblem } from '@/api/problem'
 import MentorAvatar from '@/components/mentor/MentorAvatar.vue'
 import RatingBadge from '@/components/mentor/RatingBadge.vue'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
+import BookingPanel from '@/features/bookings/BookingPanel.vue'
 
 import MentorReviews from './MentorReviews.vue'
 
@@ -79,7 +80,7 @@ const notFound = computed(() => mentor.error.value && toProblem(mentor.error.val
         </p>
       </section>
 
-      <slot name="booking" :mentor="mentor.data.value" />
+      <BookingPanel :mentor="mentor.data.value" />
 
       <MentorReviews :mentor-id="id" :count="mentor.data.value.reviews_count" />
     </template>

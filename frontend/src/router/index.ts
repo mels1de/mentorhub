@@ -21,6 +21,12 @@ export const router = createRouter({
       props: true,
     },
     {
+      path: '/bookings',
+      name: 'bookings',
+      component: () => import('@/features/bookings/BookingsView.vue'),
+      meta: { requiresAuth: true, roles: ['mentee', 'mentor'] },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/LoginView.vue'),
