@@ -96,7 +96,7 @@ async def free_windows(api: AsyncClient, mentor_id: str, start: date, days: int)
         "start": f"{start.isoformat()}T00:00:00+02:00",
         "end": f"{(start + timedelta(days)).isoformat()}T00:00:00+02:00",
     }
-    response = await api.get(f"/api/v1/mentors/{mentor_id}/availability", params=params)
+    response = await api.get(f"/api/v1/mentors/{mentor_id}/free-time", params=params)
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -231,7 +231,7 @@ async def test_invalid_override_range_is_422(
     assert response.json()["code"] == "validation_error"
 
 
-# --- public free time ------------------------------------------------------------------
+# --- public free time (GET /mentors/{id}/free-time, bookings module) --------------------
 
 
 async def test_free_time_follows_the_weekly_rules_and_overrides(
@@ -280,7 +280,7 @@ async def test_free_time_of_a_draft_profile_is_404(
     api: AsyncClient, headers: Headers, profile: str
 ) -> None:
     response = await api.get(
-        f"/api/v1/mentors/{profile}/availability",
+        f"/api/v1/mentors/{profile}/free-time",
         params={"start": "2027-01-04T00:00:00Z", "end": "2027-01-05T00:00:00Z"},
     )
 
@@ -300,7 +300,7 @@ async def test_free_time_of_a_draft_profile_is_404(
 async def test_invalid_free_time_range_is_422(
     api: AsyncClient, published: str, params: dict[str, str]
 ) -> None:
-    response = await api.get(f"/api/v1/mentors/{published}/availability", params=params)
+    response = await api.get(f"/api/v1/mentors/{published}/free-time", params=params)
 
     assert response.status_code == 422
     assert response.json()["code"] == "validation_error"

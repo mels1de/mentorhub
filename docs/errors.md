@@ -109,6 +109,27 @@ was uploaded.
 `422`. An availability override starts before today or ends more than 365 days ahead, both
 counted in the mentor's time zone.
 
+## booking_not_found
+`404`. No such booking, or the caller is neither its mentee nor its mentor.
+
+## slot_unavailable
+`422`. The requested time is outside the mentor's working hours, less than an hour ahead or
+more than 60 days ahead.
+
+## slot_taken
+`409`. The mentor already has a pending or confirmed booking that overlaps this time.
+
+## mentee_busy
+`409`. The mentee already has a pending or confirmed session at this time.
+
+## booking_state_conflict
+`409`. The booking's current status doesn't allow this action (e.g. confirming a cancelled
+booking).
+
+## booking_time_rule
+`422`. The action is not allowed at this time: confirming or cancelling after the start,
+completing before the end.
+
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.
 

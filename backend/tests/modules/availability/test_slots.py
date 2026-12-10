@@ -1,7 +1,7 @@
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app.modules.availability.slots import Interval, Window, expand
+from app.modules.availability.slots import Interval, Window, expand, subtract
 
 KYIV = ZoneInfo("Europe/Kyiv")
 MON, TUE, WED, SAT, SUN = 0, 1, 2, 5, 6
@@ -123,3 +123,30 @@ def test_zone_east_of_utc_by_a_fraction_of_an_hour() -> None:
     assert run(weekly, "2027-01-04T00:00", "2027-01-05T00:00", tz=ZoneInfo("Asia/Kolkata")) == [
         ("01-04 03:30", "01-04 04:30"),
     ]
+
+
+def test_subtract_cuts_busy_time_out_of_free_windows() -> None:
+    free = [
+        Interval(utc("2027-01-04T08:00"), utc("2027-01-04T12:00")),
+        Interval(utc("2027-01-04T14:00"), utc("2027-01-04T16:00")),
+    ]
+    busy = [
+        Interval(utc("2027-01-04T15:00"), utc("2027-01-04T17:00")),
+        Interval(utc("2027-01-04T08:00"), utc("2027-01-04T09:00")),
+        Interval(utc("2027-01-04T10:00"), utc("2027-01-04T10:30")),
+        Interval(utc("2027-01-04T12:00"), utc("2027-01-04T13:00")),
+    ]
+
+    assert subtract(free, busy) == [
+        Interval(utc("2027-01-04T09:00"), utc("2027-01-04T10:00")),
+        Interval(utc("2027-01-04T10:30"), utc("2027-01-04T12:00")),
+        Interval(utc("2027-01-04T14:00"), utc("2027-01-04T15:00")),
+    ]
+
+
+def test_subtract_can_remove_a_whole_window() -> None:
+    free = [Interval(utc("2027-01-04T08:00"), utc("2027-01-04T09:00"))]
+    busy = [Interval(utc("2027-01-04T07:00"), utc("2027-01-04T10:00"))]
+
+    assert subtract(free, busy) == []
+    assert subtract(free, []) == free
