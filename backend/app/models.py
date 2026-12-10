@@ -2,8 +2,17 @@
 # does not see their tables and proposes to drop them.
 from app.db.base import Base
 from app.modules.availability.models import AvailabilityOverride, AvailabilityRule
+from app.modules.bookings.models import Booking
 from app.modules.mentors.models import MentorProfile
 from app.modules.skills.models import Skill
 from app.modules.users.models import User
 
-__all__ = ["AvailabilityOverride", "AvailabilityRule", "Base", "MentorProfile", "Skill", "User"]
+__all__ = [
+    "AvailabilityOverride",
+    "AvailabilityRule",
+    "Base",
+    "Booking",
+    "MentorProfile",
+    "Skill",
+    "User",
+]

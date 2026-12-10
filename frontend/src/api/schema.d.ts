@@ -508,7 +508,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/v1/mentors/{mentor_id}/availability': {
+  '/api/v1/mentors/{mentor_id}/free-time': {
     parameters: {
       query?: never
       header?: never
@@ -516,14 +516,124 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Read Mentor Availability
-     * @description Free time of a published mentor in [start, end), at most 62 days, past times cut off.
+     * Read Free Time
+     * @description Bookable time of a published mentor in [start, end) (≤ 62 days), in UTC.
      *
-     *     Bounded by the range instead of paginated: one page per calendar view.
+     *     Working hours minus active bookings, from one hour ahead up to 60 days ahead.
+     *     Bounded by the range instead of paginated: one response is one calendar view.
      */
-    get: operations['read_mentor_availability_api_v1_mentors__mentor_id__availability_get']
+    get: operations['read_free_time_api_v1_mentors__mentor_id__free_time_get']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Bookings
+     * @description The caller's bookings: as the mentee, or on the caller's mentor profile.
+     */
+    get: operations['list_bookings_api_v1_bookings_get']
+    put?: never
+    /**
+     * Create Booking
+     * @description Request a session; it holds the time while pending, until the mentor answers.
+     */
+    post: operations['create_booking_api_v1_bookings_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Booking */
+    get: operations['read_booking_api_v1_bookings__booking_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/confirm': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Confirm Booking */
+    post: operations['confirm_booking_api_v1_bookings__booking_id__confirm_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Decline Booking */
+    post: operations['decline_booking_api_v1_bookings__booking_id__decline_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Cancel Booking */
+    post: operations['cancel_booking_api_v1_bookings__booking_id__cancel_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Complete Booking */
+    post: operations['complete_booking_api_v1_bookings__booking_id__complete_post']
     delete?: never
     options?: never
     head?: never
@@ -590,8 +700,92 @@ export interface components {
       /** Content Length */
       content_length: number
     }
+    /** BookingCreate */
+    BookingCreate: {
+      /**
+       * Mentor Id
+       * Format: uuid
+       */
+      mentor_id: string
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string
+      /** Duration Minutes */
+      duration_minutes: number
+      /**
+       * Note
+       * @description What the mentee wants to discuss.
+       */
+      note?: string | null
+    }
+    /** BookingRead */
+    BookingRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      mentor: components['schemas']['MentorSummary']
+      /**
+       * Mentee Id
+       * Format: uuid
+       */
+      mentee_id: string
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string
+      /**
+       * End
+       * Format: date-time
+       */
+      end: string
+      /** Duration Minutes */
+      duration_minutes: number
+      status: components['schemas']['BookingStatus']
+      /**
+       * Price
+       * @description USD, fixed when the booking was made.
+       */
+      price: string
+      /** Note */
+      note: string | null
+      cancelled_by: components['schemas']['Party'] | null
+      /** Cancel Reason */
+      cancel_reason: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** BookingReason */
+    BookingReason: {
+      /** Reason */
+      reason?: string | null
+    }
+    /**
+     * BookingStatus
+     * @enum {string}
+     */
+    BookingStatus: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired'
     /** @enum {string} */
     CheckStatus: 'pass' | 'fail'
+    /** CursorPage[BookingRead] */
+    CursorPage_BookingRead_: {
+      /** Items */
+      items: components['schemas']['BookingRead'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
     /** EmailVerificationRequest */
     EmailVerificationRequest: {
       /** Token */
@@ -728,6 +922,16 @@ export interface components {
      * @enum {string}
      */
     MentorSort: 'relevance' | 'price_asc' | 'price_desc' | 'rating' | 'newest'
+    /** MentorSummary */
+    MentorSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Display Name */
+      display_name: string
+    }
     /** OtpChallengeResponse */
     OtpChallengeResponse: {
       /**
@@ -871,6 +1075,11 @@ export interface components {
       /** Pages */
       pages: number
     }
+    /**
+     * Party
+     * @enum {string}
+     */
+    Party: 'mentee' | 'mentor'
     /** PasswordResetConfirm */
     PasswordResetConfirm: {
       /** Token */
@@ -886,6 +1095,11 @@ export interface components {
        */
       email: string
     }
+    /**
+     * Period
+     * @enum {string}
+     */
+    Period: 'upcoming' | 'past'
     /** ReadyResponse */
     ReadyResponse: {
       status: components['schemas']['CheckStatus']
@@ -2167,7 +2381,7 @@ export interface operations {
       }
     }
   }
-  read_mentor_availability_api_v1_mentors__mentor_id__availability_get: {
+  read_free_time_api_v1_mentors__mentor_id__free_time_get: {
     parameters: {
       query: {
         start: string
@@ -2188,6 +2402,240 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MentorAvailability']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_bookings_api_v1_bookings_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+        /** @description upcoming: not ended yet, soonest first; past: latest first. */
+        period?: components['schemas']['Period']
+        /** @description Any of these; empty = all. */
+        status?: components['schemas']['BookingStatus'][]
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_BookingRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  create_booking_api_v1_bookings_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BookingCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_booking_api_v1_bookings__booking_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  confirm_booking_api_v1_bookings__booking_id__confirm_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  decline_booking_api_v1_bookings__booking_id__decline_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BookingReason']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  cancel_booking_api_v1_bookings__booking_id__cancel_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BookingReason']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  complete_booking_api_v1_bookings__booking_id__complete_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BookingRead']
         }
       }
       /** @description Validation Error */
