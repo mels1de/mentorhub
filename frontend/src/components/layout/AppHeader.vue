@@ -2,6 +2,7 @@
 import { useQueryClient } from '@tanstack/vue-query'
 import { RouterLink, useRouter } from 'vue-router'
 
+import { DevHeaderLinks } from '@/components/dev'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -22,6 +23,7 @@ async function logout(): Promise<void> {
       <RouterLink :to="{ name: 'home' }" class="font-semibold text-indigo-700"
         >MentorHub</RouterLink
       >
+      <component :is="DevHeaderLinks" v-if="DevHeaderLinks" />
       <template v-if="auth.isAuthenticated">
         <RouterLink :to="{ name: 'account' }" class="hover:underline">Account</RouterLink>
         <RouterLink

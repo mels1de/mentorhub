@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 
 import { requestPasswordReset } from '@/api/auth'
 import { toProblem } from '@/api/problem'
+import { DevMailboxHint } from '@/components/dev'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import AuthCard from '@/components/ui/AuthCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -39,6 +40,7 @@ const submit = handleSubmit(async (values) => {
     <AlertMessage v-if="sent" tone="success">
       If an account exists for that email, a reset link is on its way. It is valid for 30 minutes.
     </AlertMessage>
+    <component :is="DevMailboxHint" v-if="DevMailboxHint && sent" class="mt-3" />
     <form v-else class="space-y-4" novalidate @submit="submit">
       <AlertMessage v-if="serverError">{{ serverError }}</AlertMessage>
       <TextField
