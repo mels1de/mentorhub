@@ -102,6 +102,7 @@ class BookingService:
             raise SlotUnavailableError("The mentor doesn't work at this time.")
 
         booking = Booking(
+            id=uuid.uuid7(),  # known before the INSERT, so the event can name it
             mentor_id=profile.id,
             mentee_id=user.id,
             slot=Range(start, end),
@@ -111,6 +112,7 @@ class BookingService:
         )
         booking.mentor = profile
         self.repo.add(booking)
+        self.notifier.record(booking.id, BookingEvent.REQUESTED)
         try:
             await self.session.commit()
         except IntegrityError as exc:
@@ -121,7 +123,7 @@ class BookingService:
                 raise
             error, message = conflict
             raise error(message) from exc
-        await self.notifier.booking_changed(booking.id, BookingEvent.REQUESTED)
+        await self.notifier.flush()
         return booking
 
     async def page(self, user: User, params: BookingListParams) -> CursorPage[BookingRead]:
@@ -169,9 +171,10 @@ class BookingService:
         if status is BookingStatus.CANCELLED:
             booking.cancelled_by = Party(actor)
             booking.cancel_reason = reason
-        await self.session.commit()
         if event := EVENTS.get(action):
-            await self.notifier.booking_changed(booking.id, event)
+            self.notifier.record(booking.id, event)
+        await self.session.commit()
+        await self.notifier.flush()
         return booking
 
 

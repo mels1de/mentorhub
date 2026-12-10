@@ -15,6 +15,12 @@ class BookingEvent(StrEnum):
 
 
 class BookingNotifier(Protocol):
-    """Called after a booking change is committed; tests use a fake that records the calls."""
+    """Two phases, so the event is stored with the change and sent only if it commits."""
 
-    async def booking_changed(self, booking_id: uuid.UUID, event: BookingEvent) -> None: ...
+    def record(self, booking_id: uuid.UUID, event: BookingEvent) -> None:
+        """Inside the transaction, before the commit."""
+        ...
+
+    async def flush(self) -> None:
+        """After the commit: get the recorded events on their way."""
+        ...

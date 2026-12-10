@@ -43,9 +43,10 @@ class BookingMaintenance:
         return sent + await self._commit_and_notify(soon, BookingEvent.REMINDER_1H)
 
     async def _commit_and_notify(self, ids: list[uuid.UUID], event: BookingEvent) -> int:
-        await self.session.commit()
         for booking_id in ids:
-            await self.notifier.booking_changed(booking_id, event)
+            self.notifier.record(booking_id, event)
+        await self.session.commit()
+        await self.notifier.flush()
         if ids:
             logger.info("bookings_maintained", booking_event=event.value, count=len(ids))
         return len(ids)

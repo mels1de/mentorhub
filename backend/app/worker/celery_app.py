@@ -11,16 +11,29 @@ from app.core.logging import configure_logging
 QUEUES = ("default", "emails", "ai")
 
 # Modules whose tasks the worker registers; feature modules add their `tasks` here.
-TASK_MODULES = ["app.worker.system", "app.modules.auth.tasks", "app.modules.bookings.tasks"]
+TASK_MODULES = [
+    "app.worker.system",
+    "app.modules.auth.tasks",
+    "app.modules.bookings.tasks",
+    "app.outbox.tasks",
+]
 
 
 MAINTENANCE_EVERY_SECONDS = 300
 # A run that waited longer than its interval is pointless: the next one is already queued.
 _PERIODIC = {"expires": MAINTENANCE_EVERY_SECONDS - 30}
-BEAT_SCHEDULE = {
+BEAT_SCHEDULE: dict[str, dict[str, object]] = {
     name: {"task": f"bookings.{name}", "schedule": MAINTENANCE_EVERY_SECONDS, "options": _PERIODIC}
     for name in ("expire_stale", "complete_finished", "send_reminders")
 }
+# The safety net for events whose after-commit kick was lost (broker down, process crash).
+OUTBOX_EVERY_SECONDS = 10
+BEAT_SCHEDULE["outbox_relay"] = {
+    "task": "outbox.relay",
+    "schedule": OUTBOX_EVERY_SECONDS,
+    "options": {"expires": OUTBOX_EVERY_SECONDS - 1},
+}
+BEAT_SCHEDULE["outbox_purge"] = {"task": "outbox.purge", "schedule": 3600}
 
 
 def create_celery(settings: Settings) -> Celery:

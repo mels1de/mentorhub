@@ -67,7 +67,7 @@ def test_booking_maintenance_runs_every_five_minutes() -> None:
     from app.worker.celery_app import celery_app
 
     schedule = celery_app.conf.beat_schedule
-    tasks = {entry["task"]: entry for entry in schedule.values()}
+    tasks = {e["task"]: e for e in schedule.values() if e["task"].startswith("bookings.")}
 
     assert set(tasks) == {
         "bookings.expire_stale",
@@ -77,3 +77,13 @@ def test_booking_maintenance_runs_every_five_minutes() -> None:
     assert all(entry["schedule"] == 300 for entry in tasks.values())
     # An old run that waited in the queue past the next one is dropped, not executed late.
     assert all(entry["options"]["expires"] < 300 for entry in tasks.values())
+
+
+def test_outbox_relay_is_the_safety_net_every_ten_seconds() -> None:
+    from app.worker.celery_app import celery_app
+
+    entries = {e["task"]: e for e in celery_app.conf.beat_schedule.values()}
+
+    assert entries["outbox.relay"]["schedule"] == 10
+    assert entries["outbox.relay"]["options"]["expires"] < 10
+    assert entries["outbox.purge"]["schedule"] == 3600

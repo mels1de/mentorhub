@@ -140,8 +140,11 @@ class FakeAuthMailer:
 class FakeBookingNotifier:
     events: list[tuple[uuid.UUID, BookingEvent]] = field(default_factory=list)
 
-    async def booking_changed(self, booking_id: uuid.UUID, event: BookingEvent) -> None:
+    def record(self, booking_id: uuid.UUID, event: BookingEvent) -> None:
         self.events.append((booking_id, event))
+
+    async def flush(self) -> None:
+        return None
 
 
 @dataclass

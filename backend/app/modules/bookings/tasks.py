@@ -38,10 +38,12 @@ def deliver_booking_event(booking_id: str, event: str) -> bool:
 
 
 async def _maintain(step: str, settings: Settings) -> int:
-    from app.modules.bookings.notifier import CeleryBookingNotifier
+    # Imported here: notifier -> outbox.tasks -> this module would be a cycle at import time.
+    from app.modules.bookings.notifier import OutboxBookingNotifier
 
     async with task_resources(settings) as resources:
-        maintenance = BookingMaintenance(resources.session, CeleryBookingNotifier())
+        session = resources.session
+        maintenance = BookingMaintenance(session, OutboxBookingNotifier(session))
         count: int = await getattr(maintenance, step)()
         return count
 
