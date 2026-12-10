@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>Good news: {{ mentor_name }} confirmed your session.</p>
+{{ session(when, mentor_name, duration, price) }}
+{{ button(bookings_url, "See my bookings") }}
+{% endblock %}

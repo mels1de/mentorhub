@@ -1,0 +1,10 @@
+{{ mentor_name }} can't take this session.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+{% if reason %}
+
+Reason: {{ reason }}
+{% endif %}
+
+Pick another time: {{ mentor_url }}

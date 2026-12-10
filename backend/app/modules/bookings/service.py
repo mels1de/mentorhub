@@ -15,6 +15,7 @@ from app.db.session import SessionDep
 from app.modules.availability.schemas import AvailableWindow, MentorAvailability, WindowsQuery
 from app.modules.availability.service import AvailabilityService, AvailabilityServiceDep
 from app.modules.availability.slots import Interval, subtract
+from app.modules.bookings.events import BookingEvent
 from app.modules.bookings.exceptions import (
     BookingNotFoundError,
     BookingStateError,
@@ -24,6 +25,7 @@ from app.modules.bookings.exceptions import (
     SlotUnavailableError,
 )
 from app.modules.bookings.models import Booking, BookingStatus, Party
+from app.modules.bookings.notifier import BookingNotifier, NoNotifier, get_booking_notifier
 from app.modules.bookings.repository import BookingRepository
 from app.modules.bookings.schemas import (
     BOOKING_HORIZON,
@@ -44,6 +46,13 @@ from app.modules.mentors.exceptions import MentorNotFoundError
 from app.modules.mentors.service import MentorService, MentorServiceDep
 from app.modules.users.models import User, UserRole
 
+EVENTS = {
+    Action.CONFIRM: BookingEvent.CONFIRMED,
+    Action.DECLINE: BookingEvent.DECLINED,
+    Action.CANCEL: BookingEvent.CANCELLED,
+    Action.COMPLETE: BookingEvent.COMPLETED,
+}
+
 CONFLICTS: dict[str, tuple[type[AppError], str]] = {
     "ex_bookings_mentor_slot": (SlotTakenError, "The mentor is already booked at this time."),
     "ex_bookings_mentee_slot": (MenteeBusyError, "You already have a session at this time."),
@@ -52,12 +61,17 @@ CONFLICTS: dict[str, tuple[type[AppError], str]] = {
 
 class BookingService:
     def __init__(
-        self, session: AsyncSession, mentors: MentorService, availability: AvailabilityService
+        self,
+        session: AsyncSession,
+        mentors: MentorService,
+        availability: AvailabilityService,
+        notifier: BookingNotifier | None = None,
     ) -> None:
         self.session = session
         self.repo = BookingRepository(session)
         self.mentors = mentors
         self.availability = availability
+        self.notifier = notifier or NoNotifier()
 
     async def free_time(self, mentor_id: uuid.UUID, query: WindowsQuery) -> MentorAvailability:
         """Working hours minus active bookings, limited to what can be booked now."""
@@ -107,6 +121,7 @@ class BookingService:
                 raise
             error, message = conflict
             raise error(message) from exc
+        await self.notifier.booking_changed(booking.id, BookingEvent.REQUESTED)
         return booking
 
     async def page(self, user: User, params: BookingListParams) -> CursorPage[BookingRead]:
@@ -155,6 +170,8 @@ class BookingService:
             booking.cancelled_by = Party(actor)
             booking.cancel_reason = reason
         await self.session.commit()
+        if event := EVENTS.get(action):
+            await self.notifier.booking_changed(booking.id, event)
         return booking
 
     async def expire_stale(self) -> int:
@@ -178,9 +195,12 @@ def _now() -> datetime:
 
 
 def get_booking_service(
-    session: SessionDep, mentors: MentorServiceDep, availability: AvailabilityServiceDep
+    session: SessionDep,
+    mentors: MentorServiceDep,
+    availability: AvailabilityServiceDep,
+    notifier: Annotated[BookingNotifier, Depends(get_booking_notifier)],
 ) -> BookingService:
-    return BookingService(session, mentors, availability)
+    return BookingService(session, mentors, availability, notifier)
 
 
 BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button %}
+{% block content %}
+<p>Welcome to MentorHub! Please confirm your email address.</p>
+{{ button(link, "Confirm email") }}
+<p style="color:#64748b;">The link is valid for {{ hours }} hours. If you didn't sign up, ignore this email.</p>
+{% endblock %}

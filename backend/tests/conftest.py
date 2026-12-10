@@ -20,7 +20,8 @@ from app.db.session import create_engine, get_session
 from app.integrations.dependencies import get_object_storage
 from app.main import create_app
 from app.modules.auth.service import get_auth_mailer
-from tests.fakes import FakeAuthMailer, FakeStorage
+from app.modules.bookings.notifier import get_booking_notifier
+from tests.fakes import FakeAuthMailer, FakeBookingNotifier, FakeStorage
 
 # A logical Redis DB and a database only tests use, so tests never see or touch dev data.
 TEST_REDIS_DB = 15
@@ -146,12 +147,18 @@ def storage() -> FakeStorage:
 
 
 @pytest.fixture
+def notifier() -> FakeBookingNotifier:
+    return FakeBookingNotifier()
+
+
+@pytest.fixture
 async def api(
     app: FastAPI,
     db_session: AsyncSession,
     redis: Redis,
     mailer: FakeAuthMailer,
     storage: FakeStorage,
+    notifier: FakeBookingNotifier,
 ) -> AsyncIterator[AsyncClient]:
     """Client whose requests share the test's rolled-back DB transaction and the test Redis DB."""
 
@@ -161,6 +168,7 @@ async def api(
     app.dependency_overrides[get_session] = session_override
     app.dependency_overrides[get_auth_mailer] = lambda: mailer
     app.dependency_overrides[get_object_storage] = lambda: storage
+    app.dependency_overrides[get_booking_notifier] = lambda: notifier
     async with (
         app.router.lifespan_context(app),
         # https: httpx (like a browser) never sends a Secure cookie over plain http.

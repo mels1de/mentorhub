@@ -1,0 +1,7 @@
+How was your session with {{ mentor_name }}?
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+
+A short review helps other mentees choose, and helps {{ mentor_name }} improve:
+{{ review_url }}

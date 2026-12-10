@@ -1,0 +1,6 @@
+Good news: {{ mentor_name }} confirmed your session.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+
+See my bookings: {{ bookings_url }}

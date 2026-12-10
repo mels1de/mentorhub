@@ -1,0 +1,12 @@
+You have a new session request.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+{% if note %}
+
+The mentee's note:
+{{ note }}
+{% endif %}
+
+Confirm or decline it before the session starts; until then the time stays reserved:
+{{ bookings_url }}

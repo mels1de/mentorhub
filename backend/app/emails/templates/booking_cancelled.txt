@@ -1,0 +1,10 @@
+The {{ cancelled_by }} cancelled this session.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+{% if reason %}
+
+Reason: {{ reason }}
+{% endif %}
+
+See my bookings: {{ bookings_url }}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>How was your session with {{ mentor_name }}?</p>
+{{ session(when, mentor_name, duration, price) }}
+<p>A short review helps other mentees choose, and helps {{ mentor_name }} improve.</p>
+{{ button(review_url, "Leave a review") }}
+{% endblock %}

@@ -1,0 +1,5 @@
+Welcome to MentorHub! Please confirm your email address:
+
+{{ link }}
+
+The link is valid for {{ hours }} hours. If you didn't sign up, ignore this email.

@@ -17,6 +17,7 @@ from app.integrations.ports import (
     PresignedUpload,
     TokenUsage,
 )
+from app.modules.bookings.events import BookingEvent
 
 
 @dataclass
@@ -132,3 +133,11 @@ class FakeAuthMailer:
 
     async def send_login_code(self, challenge_id: str) -> None:
         self.login_codes.append(challenge_id)
+
+
+@dataclass
+class FakeBookingNotifier:
+    events: list[tuple[uuid.UUID, BookingEvent]] = field(default_factory=list)
+
+    async def booking_changed(self, booking_id: uuid.UUID, event: BookingEvent) -> None:
+        self.events.append((booking_id, event))

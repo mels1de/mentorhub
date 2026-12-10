@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>{{ mentor_name }} can't take this session.</p>
+{{ session(when, mentor_name, duration, price) }}
+{% if reason %}<p><strong>Reason:</strong> {{ reason }}</p>{% endif %}
+{{ button(mentor_url, "Pick another time") }}
+{% endblock %}
