@@ -7,6 +7,7 @@ from app.integrations.exceptions import IntegrationUnavailableError
 from app.modules.bookings import email_jobs
 from app.modules.bookings.events import BookingEvent
 from app.modules.bookings.maintenance import BookingMaintenance
+from app.realtime import RedisPublisher
 from app.worker.celery_app import celery_app
 from app.worker.runtime import task_resources
 
@@ -19,6 +20,7 @@ async def _run(booking_id: uuid.UUID, event: BookingEvent, settings: Settings) -
             session=resources.session,
             sender=SmtpEmailSender(settings),
             settings=settings,
+            publisher=RedisPublisher(resources.redis),
         )
 
 

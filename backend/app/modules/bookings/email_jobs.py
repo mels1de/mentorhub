@@ -18,6 +18,7 @@ from app.modules.bookings.repository import BookingRepository
 from app.modules.notifications.schemas import NewNotification
 from app.modules.notifications.service import NotificationService
 from app.modules.users.models import User
+from app.realtime import RealtimePublisher
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -44,6 +45,7 @@ async def deliver_booking_event(
     session: AsyncSession,
     sender: EmailSender,
     settings: Settings,
+    publisher: RealtimePublisher,
 ) -> bool:
     """Return False when there is nobody to tell (booking or recipients gone, inactive)."""
     booking = await BookingRepository(session).get(booking_id)
@@ -59,6 +61,9 @@ async def deliver_booking_event(
         await notifications.add(_notification(booking, event, user))
     # In-app first and committed: a retry after an SMTP failure finds them by dedupe_key.
     await session.commit()
+    for user in recipients:
+        # Open tabs refresh their badge and bookings now instead of at the next poll.
+        await publisher.publish(user.id, {"type": "notification", "kind": f"booking_{event.value}"})
     for user in recipients:
         await sender.send(_message(booking, event, user.email, settings))
     if recipients:
