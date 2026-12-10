@@ -25,7 +25,15 @@ CONTEXT: dict[str, dict[str, Any]] = {
     "login_code": {"code": "123456", "minutes": 10},
     **{
         f"booking_{e}": BOOKING
-        for e in ("requested", "confirmed", "declined", "cancelled", "completed")
+        for e in (
+            "requested",
+            "confirmed",
+            "declined",
+            "cancelled",
+            "completed",
+            "expired",
+            "reminder",
+        )
     },
 }
 

@@ -61,3 +61,19 @@ def worker() -> Iterator[Celery]:
 @pytest.mark.integration
 def test_ping_round_trip_through_broker(worker: Celery) -> None:
     assert ping.delay().get(timeout=10) == "pong"
+
+
+def test_booking_maintenance_runs_every_five_minutes() -> None:
+    from app.worker.celery_app import celery_app
+
+    schedule = celery_app.conf.beat_schedule
+    tasks = {entry["task"]: entry for entry in schedule.values()}
+
+    assert set(tasks) == {
+        "bookings.expire_stale",
+        "bookings.complete_finished",
+        "bookings.send_reminders",
+    }
+    assert all(entry["schedule"] == 300 for entry in tasks.values())
+    # An old run that waited in the queue past the next one is dropped, not executed late.
+    assert all(entry["options"]["expires"] < 300 for entry in tasks.values())

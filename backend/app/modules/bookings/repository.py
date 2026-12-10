@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import Select, func, select, update
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import InstrumentedAttribute, joinedload
 
 from app.core.pagination import CursorParams
 from app.db.pagination import paginate_keyset
@@ -65,14 +65,54 @@ class BookingRepository:
             descending=past,
         )
 
-    async def expire_pending(self, now: datetime) -> int:
+    async def expire_pending(self, now: datetime) -> list[uuid.UUID]:
+        """pending -> expired once the start has passed (the system move in states.py)."""
         stmt = (
             update(Booking)
             .where(Booking.status == BookingStatus.PENDING, Booking.starts_at <= now)
             .values(status=BookingStatus.EXPIRED)
             .returning(Booking.id)
+            .execution_options(synchronize_session=False)
         )
-        return len((await self.session.scalars(stmt)).all())
+        return list((await self.session.scalars(stmt)).all())
+
+    async def complete_ended(self, cutoff: datetime) -> list[uuid.UUID]:
+        """confirmed -> completed for sessions that ended before `cutoff`."""
+        stmt = (
+            update(Booking)
+            .where(Booking.status == BookingStatus.CONFIRMED, func.upper(Booking.slot) <= cutoff)
+            .values(status=BookingStatus.COMPLETED)
+            .returning(Booking.id)
+            .execution_options(synchronize_session=False)
+        )
+        return list((await self.session.scalars(stmt)).all())
+
+    async def claim_reminders(
+        self, mark: InstrumentedAttribute[datetime | None], *, after: datetime, until: datetime
+    ) -> list[uuid.UUID]:
+        """Mark confirmed sessions starting in (after, until] as reminded and return them.
+
+        SKIP LOCKED: two concurrent runs split the rows instead of both claiming them, so
+        every reminder is claimed exactly once.
+        """
+        due = (
+            select(Booking.id)
+            .where(
+                Booking.status == BookingStatus.CONFIRMED,
+                Booking.starts_at > after,
+                Booking.starts_at <= until,
+                mark.is_(None),
+            )
+            .with_for_update(skip_locked=True)
+        )
+        stmt = (
+            update(Booking)
+            .where(Booking.id.in_(due))
+            .values({mark.key: func.now()})
+            .returning(Booking.id)
+            .execution_options(synchronize_session=False)
+        )
+        return list((await self.session.scalars(stmt)).all())
 
 
 def _with_mentor() -> Select[Booking]:

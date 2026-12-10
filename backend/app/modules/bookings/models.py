@@ -72,6 +72,8 @@ class Booking(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ),
         Index("ix_bookings_mentor_id_starts_at", "mentor_id", "starts_at"),
         Index("ix_bookings_mentee_id_starts_at", "mentee_id", "starts_at"),
+        # The periodic jobs scan by status and start: due reminders, stale requests.
+        Index("ix_bookings_status_starts_at", "status", "starts_at"),
     )
 
     # RESTRICT: booking history must outlive a profile or an account.
@@ -90,6 +92,9 @@ class Booking(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     note: Mapped[str | None] = mapped_column(Text)
     cancelled_by: Mapped[Party | None] = mapped_column(_enum(Party, "booking_party"))
     cancel_reason: Mapped[str | None] = mapped_column(Text)
+    # Set when a reminder is claimed, so each one goes out once (see BookingMaintenance).
+    reminded_24h_at: Mapped[datetime | None]
+    reminded_1h_at: Mapped[datetime | None]
 
     mentor: Mapped[MentorProfile] = relationship(lazy="raise")
 
