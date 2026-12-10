@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>You have a new session request.</p>
+{{ session(when, mentor_name, duration, price) }}
+{% if note %}<p><strong>The mentee's note:</strong><br>{{ note }}</p>{% endif %}
+<p>Confirm or decline it before the session starts; until then the time stays reserved.</p>
+{{ button(bookings_url, "Review the request") }}
+{% endblock %}

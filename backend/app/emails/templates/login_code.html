@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<p>Your MentorHub login code:</p>
+<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:16px 0;">{{ code }}</p>
+<p style="color:#64748b;">It is valid for {{ minutes }} minutes. If you didn't try to log in, change your password.</p>
+{% endblock %}

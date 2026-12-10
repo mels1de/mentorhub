@@ -1,0 +1,12 @@
+{% macro button(url, label) %}
+<p style="margin:24px 0;"><a href="{{ url }}" style="background:#4f46e5;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block;">{{ label }}</a></p>
+{% endmacro %}
+
+{% macro session(when, mentor_name, duration, price) %}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;background:#f8fafc;border-radius:6px;width:100%;">
+<tr><td style="padding:14px 16px;">
+<strong>{{ when }}</strong><br>
+{{ duration }} min with {{ mentor_name }} · ${{ price }}
+</td></tr>
+</table>
+{% endmacro %}
