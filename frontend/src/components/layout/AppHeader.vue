@@ -23,6 +23,7 @@ async function logout(): Promise<void> {
       <RouterLink :to="{ name: 'home' }" class="font-semibold text-indigo-700"
         >MentorHub</RouterLink
       >
+      <RouterLink :to="{ name: 'catalog' }" class="hover:underline">Find a mentor</RouterLink>
       <component :is="DevHeaderLinks" v-if="DevHeaderLinks" />
       <template v-if="auth.isAuthenticated">
         <RouterLink :to="{ name: 'account' }" class="hover:underline">Account</RouterLink>

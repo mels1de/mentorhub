@@ -1,11 +1,21 @@
 import axios from 'axios'
 
-import type { components } from './schema'
+import type { components, operations } from './schema'
 import { http } from './http'
 
 type Schemas = components['schemas']
 
 export type OwnMentor = Schemas['OwnMentorRead']
+export type Mentor = Schemas['MentorRead']
+export type MentorCard = Schemas['MentorCard']
+export type MentorPage = Schemas['Page_MentorCard_']
+export type MentorSort = Schemas['MentorSort']
+export type SkillsMode = Schemas['SkillsMode']
+export type Review = Schemas['ReviewRead']
+export type ReviewPage = Schemas['CursorPage_ReviewRead_']
+export type MentorSearch = NonNullable<
+  operations['search_mentors_api_v1_mentors_get']['parameters']['query']
+>
 export type MentorProfileWrite = Schemas['MentorProfileWrite']
 export type ImageType = Schemas['ImageType']
 type AvatarUpload = Schemas['AvatarUpload']
@@ -36,4 +46,22 @@ export async function uploadAvatar(file: File): Promise<OwnMentor> {
 
 export async function removeAvatar(): Promise<void> {
   await http.delete('/mentors/me/avatar')
+}
+
+export async function searchMentors(
+  params: MentorSearch,
+  signal?: AbortSignal,
+): Promise<MentorPage> {
+  // FastAPI reads lists as repeated keys (skill_ids=a&skill_ids=b), not skill_ids[]=a.
+  const config = { params, signal, paramsSerializer: { indexes: null } }
+  return (await http.get<MentorPage>('/mentors', config)).data
+}
+
+export async function fetchMentor(id: string): Promise<Mentor> {
+  return (await http.get<Mentor>(`/mentors/${id}`)).data
+}
+
+export async function fetchReviews(id: string, cursor?: string): Promise<ReviewPage> {
+  const params = { limit: 10, ...(cursor ? { cursor } : {}) }
+  return (await http.get<ReviewPage>(`/mentors/${id}/reviews`, { params })).data
 }

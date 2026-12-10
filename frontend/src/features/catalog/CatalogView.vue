@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { searchMentors } from '@/api/mentors'
+import { toProblem } from '@/api/problem'
+import AlertMessage from '@/components/ui/AlertMessage.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import { useAllSkills } from '@/features/mentor/useOwnMentor'
+
+import CatalogFiltersPanel from './CatalogFiltersPanel.vue'
+import { SORTS, parseQuery, toApiParams, toQuery, type CatalogFilters } from './catalogQuery'
+import MentorCardItem from './MentorCardItem.vue'
+
+const SEARCH_DELAY_MS = 300
+
+const route = useRoute()
+const router = useRouter()
+const skills = useAllSkills()
+
+// The URL is the single source of truth: reload, back button and shared links just work.
+const filters = computed(() => parseQuery(route.query))
+const params = computed(() => toApiParams(filters.value))
+
+const results = useQuery({
+  queryKey: computed(() => ['mentors', 'search', params.value]),
+  queryFn: ({ signal }) => searchMentors(params.value, signal),
+  // Keep the old page on screen while the next one loads, instead of flashing "Loading".
+  placeholderData: keepPreviousData,
+})
+
+function update(patch: Partial<CatalogFilters>): void {
+  // Any filter change starts again from page 1; only the pager keeps its page.
+  const next = { ...filters.value, page: 1, ...patch }
+  void router.replace({ query: toQuery(next) })
+}
+
+const search = ref(filters.value.q)
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(search, (value) => {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    const q = value.trim()
+    const sort = !q && filters.value.sort === 'relevance' ? '' : filters.value.sort
+    update({ q, sort })
+  }, SEARCH_DELAY_MS)
+})
+watch(
+  () => filters.value.q,
+  (q) => {
+    if (q !== search.value.trim()) search.value = q
+  },
+)
+onBeforeUnmount(() => clearTimeout(timer))
+
+const sortOptions = computed(() =>
+  SORTS.filter((s) => s.value !== 'relevance' || filters.value.q.length >= 2),
+)
+const hasFilters = computed(() => Object.keys(toQuery({ ...filters.value, page: 1 })).length > 0)
+const page = computed(() => results.data.value)
+</script>
+
+<template>
+  <main class="mx-auto max-w-6xl space-y-6 p-6">
+    <header class="space-y-3">
+      <h1 class="text-2xl font-semibold">Find a mentor</h1>
+      <input
+        v-model="search"
+        type="search"
+        placeholder="Search by name or expertise, e.g. Python, Vue lead"
+        aria-label="Search mentors"
+        class="block w-full rounded-lg border border-slate-300 bg-white px-4 py-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+      />
+    </header>
+
+    <div class="grid gap-6 md:grid-cols-[16rem_1fr]">
+      <CatalogFiltersPanel :filters="filters" :skills="skills.data.value ?? []" @change="update" />
+
+      <section class="space-y-4" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-slate-600" data-testid="total">
+            <template v-if="page"
+              >{{ page.total }} {{ page.total === 1 ? 'mentor' : 'mentors' }}</template
+            >
+          </p>
+          <div class="flex items-center gap-3">
+            <button
+              v-if="hasFilters"
+              type="button"
+              class="text-sm text-slate-600 hover:underline"
+              @click="router.replace({ query: {} }).then(() => (search = ''))"
+            >
+              Clear filters
+            </button>
+            <select
+              :value="filters.sort"
+              aria-label="Sort"
+              class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              @change="
+                update({
+                  sort: ($event.target as HTMLSelectElement).value as CatalogFilters['sort'],
+                })
+              "
+            >
+              <option value="">{{ filters.q.length >= 2 ? 'Best match' : 'Newest' }}</option>
+              <option v-for="s in sortOptions" :key="s.value" :value="s.value">
+                {{ s.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <AlertMessage v-if="results.error.value">{{
+          toProblem(results.error.value).detail
+        }}</AlertMessage>
+        <p v-else-if="!page" role="status" class="text-slate-600">Loading mentors…</p>
+        <div
+          v-else-if="!page.items.length"
+          class="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600"
+          data-testid="empty"
+        >
+          No mentors match these filters. Try fewer skills or a wider price range.
+        </div>
+        <template v-else>
+          <div :class="['space-y-3', results.isPlaceholderData.value && 'opacity-60']">
+            <MentorCardItem v-for="mentor in page.items" :key="mentor.id" :mentor="mentor" />
+          </div>
+          <nav v-if="page.pages > 1" class="flex items-center justify-between" aria-label="Pages">
+            <BaseButton
+              variant="secondary"
+              :disabled="filters.page <= 1"
+              @click="update({ page: filters.page - 1 })"
+            >
+              Previous
+            </BaseButton>
+            <span class="text-sm text-slate-600">Page {{ page.page }} of {{ page.pages }}</span>
+            <BaseButton
+              variant="secondary"
+              :disabled="filters.page >= page.pages"
+              @click="update({ page: filters.page + 1 })"
+            >
+              Next
+            </BaseButton>
+          </nav>
+        </template>
+      </section>
+    </div>
+  </main>
+</template>

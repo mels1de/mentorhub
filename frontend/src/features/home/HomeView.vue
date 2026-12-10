@@ -9,8 +9,8 @@ const auth = useAuthStore()
 const route = useRoute()
 
 const roleText = {
-  mentee: 'Find a mentor and book sessions — the catalog arrives in the next release.',
-  mentor: 'Set up your mentor profile — availability arrives in the next release.',
+  mentee: 'Find a mentor and book a session.',
+  mentor: 'Keep your profile and working hours up to date so mentees can book you.',
   admin: 'Manage users of the platform.',
 }
 const welcome = computed(() => route.query.welcome === '1')
@@ -36,6 +36,13 @@ const welcome = computed(() => route.query.welcome === '1')
       class="inline-block text-indigo-700 hover:underline"
     >
       Edit mentor profile →
+    </RouterLink>
+    <RouterLink
+      v-if="auth.hasRole('mentee')"
+      :to="{ name: 'catalog' }"
+      class="inline-block text-indigo-700 hover:underline"
+    >
+      Browse mentors →
     </RouterLink>
     <RouterLink
       v-if="auth.hasRole('admin')"
