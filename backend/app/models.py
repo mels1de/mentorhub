@@ -8,6 +8,7 @@ from app.modules.notifications.models import Notification
 from app.modules.reviews.models import Review
 from app.modules.skills.models import Skill
 from app.modules.users.models import User
+from app.outbox.models import OutboxEvent
 
 __all__ = [
     "AvailabilityOverride",
@@ -16,6 +17,7 @@ __all__ = [
     "Booking",
     "MentorProfile",
     "Notification",
+    "OutboxEvent",
     "Review",
     "Skill",
     "User",
