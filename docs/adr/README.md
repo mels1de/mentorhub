@@ -24,3 +24,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0016](0016-mentor-availability.md) | Mentor availability: local wall-clock rules + IANA zone, date overrides, expanded on demand | Accepted |
 | [0017](0017-catalog-search-and-cache.md) | Catalog search: pg_trgm word similarity, offset pages, versioned Redis cache | Accepted |
 | [0018](0018-bookings.md) | Bookings: state machine table, overlap refused by exclusion constraints on tstzrange | Accepted |
+| [0019](0019-reviews-and-rating.md) | Reviews: one per completed booking, rating recomputed under a profile row lock | Accepted |

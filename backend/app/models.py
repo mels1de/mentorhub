@@ -4,6 +4,7 @@ from app.db.base import Base
 from app.modules.availability.models import AvailabilityOverride, AvailabilityRule
 from app.modules.bookings.models import Booking
 from app.modules.mentors.models import MentorProfile
+from app.modules.reviews.models import Review
 from app.modules.skills.models import Skill
 from app.modules.users.models import User
 
@@ -13,6 +14,7 @@ __all__ = [
     "Base",
     "Booking",
     "MentorProfile",
+    "Review",
     "Skill",
     "User",
 ]

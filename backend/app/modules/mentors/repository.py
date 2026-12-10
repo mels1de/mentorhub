@@ -27,6 +27,15 @@ class MentorRepository:
             stmt = stmt.with_for_update().execution_options(populate_existing=True)
         return await self.session.scalar(stmt)
 
+    async def lock(self, mentor_id: uuid.UUID) -> MentorProfile | None:
+        stmt = (
+            select(MentorProfile)
+            .where(MentorProfile.id == mentor_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return await self.session.scalar(stmt)
+
     async def get_published(self, mentor_id: uuid.UUID) -> MentorProfile | None:
         stmt = (
             _with_skills()
