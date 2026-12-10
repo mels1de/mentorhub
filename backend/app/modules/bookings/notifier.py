@@ -1,19 +1,12 @@
 import uuid
-from typing import Protocol
 
 import structlog
 from starlette.concurrency import run_in_threadpool
 
 from app.modules.bookings import tasks
-from app.modules.bookings.events import BookingEvent
+from app.modules.bookings.events import BookingEvent, BookingNotifier
 
 logger = structlog.stdlib.get_logger(__name__)
-
-
-class BookingNotifier(Protocol):
-    """Called after a booking change is committed; tests use a fake that records the calls."""
-
-    async def booking_changed(self, booking_id: uuid.UUID, event: BookingEvent) -> None: ...
 
 
 class CeleryBookingNotifier:

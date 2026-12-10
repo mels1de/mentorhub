@@ -1,0 +1,12 @@
+A reminder about your upcoming MentorHub session.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+{% if note %}
+
+The mentee's note:
+{{ note }}
+{% endif %}
+
+Can't make it? Cancel before the start so the time is freed:
+{{ bookings_url }}

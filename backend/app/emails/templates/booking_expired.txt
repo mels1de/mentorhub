@@ -1,0 +1,6 @@
+{{ mentor_name }} didn't answer your request before the session time, so it has expired. You haven't been charged.
+
+{{ when }}
+{{ duration }} min with {{ mentor_name }} - ${{ price }}
+
+Book another time: {{ mentor_url }}

@@ -6,6 +6,7 @@ from app.integrations.email.smtp import SmtpEmailSender
 from app.integrations.exceptions import IntegrationUnavailableError
 from app.modules.bookings import email_jobs
 from app.modules.bookings.events import BookingEvent
+from app.modules.bookings.maintenance import BookingMaintenance
 from app.worker.celery_app import celery_app
 from app.worker.runtime import task_resources
 
@@ -31,3 +32,28 @@ async def _run(booking_id: uuid.UUID, event: BookingEvent, settings: Settings) -
 )
 def send_booking_email(booking_id: str, event: str) -> bool:
     return asyncio.run(_run(uuid.UUID(booking_id), BookingEvent(event), get_settings()))
+
+
+async def _maintain(step: str, settings: Settings) -> int:
+    from app.modules.bookings.notifier import CeleryBookingNotifier
+
+    async with task_resources(settings) as resources:
+        maintenance = BookingMaintenance(resources.session, CeleryBookingNotifier())
+        count: int = await getattr(maintenance, step)()
+        return count
+
+
+# Periodic (see beat_schedule): no retries; the next run five minutes later picks up the rest.
+@celery_app.task(name="bookings.expire_stale")
+def expire_stale() -> int:
+    return asyncio.run(_maintain("expire_stale", get_settings()))
+
+
+@celery_app.task(name="bookings.complete_finished")
+def complete_finished() -> int:
+    return asyncio.run(_maintain("complete_finished", get_settings()))
+
+
+@celery_app.task(name="bookings.send_reminders")
+def send_reminders() -> int:
+    return asyncio.run(_maintain("send_reminders", get_settings()))

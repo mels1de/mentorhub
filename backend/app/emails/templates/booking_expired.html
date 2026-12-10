@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>{{ mentor_name }} didn't answer your request before the session time, so it has expired. You haven't been charged.</p>
+{{ session(when, mentor_name, duration, price) }}
+{{ button(mentor_url, "Book another time") }}
+{% endblock %}

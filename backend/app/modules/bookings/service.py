@@ -15,7 +15,7 @@ from app.db.session import SessionDep
 from app.modules.availability.schemas import AvailableWindow, MentorAvailability, WindowsQuery
 from app.modules.availability.service import AvailabilityService, AvailabilityServiceDep
 from app.modules.availability.slots import Interval, subtract
-from app.modules.bookings.events import BookingEvent
+from app.modules.bookings.events import BookingEvent, BookingNotifier
 from app.modules.bookings.exceptions import (
     BookingNotFoundError,
     BookingStateError,
@@ -25,7 +25,7 @@ from app.modules.bookings.exceptions import (
     SlotUnavailableError,
 )
 from app.modules.bookings.models import Booking, BookingStatus, Party
-from app.modules.bookings.notifier import BookingNotifier, NoNotifier, get_booking_notifier
+from app.modules.bookings.notifier import NoNotifier, get_booking_notifier
 from app.modules.bookings.repository import BookingRepository
 from app.modules.bookings.schemas import (
     BOOKING_HORIZON,
@@ -173,13 +173,6 @@ class BookingService:
         if event := EVENTS.get(action):
             await self.notifier.booking_changed(booking.id, event)
         return booking
-
-    async def expire_stale(self) -> int:
-        """Pending bookings whose start has passed; for the periodic task."""
-        # One UPDATE instead of apply() per row; mirrors TRANSITIONS[(PENDING, EXPIRE)].
-        count = await self.repo.expire_pending(_now())
-        await self.session.commit()
-        return count
 
 
 def _actor(user: User, booking: Booking) -> Actor | None:

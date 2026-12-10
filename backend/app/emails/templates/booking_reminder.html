@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button, session %}
+{% block content %}
+<p>A reminder about your upcoming MentorHub session.</p>
+{{ session(when, mentor_name, duration, price) }}
+{% if note %}<p><strong>The mentee's note:</strong><br>{{ note }}</p>{% endif %}
+<p>Can't make it? Cancel before the start so the time is freed.</p>
+{{ button(bookings_url, "See my bookings") }}
+{% endblock %}

@@ -8,7 +8,6 @@ from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.bookings.models import Booking, BookingStatus, Party
-from app.modules.bookings.service import BookingService
 from app.modules.users.models import User, UserRole
 from app.modules.users.service import UserService
 from tests.modules.auth.helpers import bearer, create_user, login
@@ -322,20 +321,6 @@ async def test_mentor_completes_a_finished_session(
     response = await act(api, mentor[1], str(past.id), "complete")
 
     assert response.json()["status"] == "completed"
-
-
-async def test_stale_pending_bookings_expire(
-    db_session: AsyncSession, mentor: tuple[str, Headers], mentee: tuple[User, Headers]
-) -> None:
-    stale = await insert(db_session, mentor[0], mentee[0], at(-1, 10), BookingStatus.PENDING)
-    future = await insert(db_session, mentor[0], mentee[0], at(3, 10), BookingStatus.PENDING)
-    service = BookingService(db_session, None, None)  # type: ignore[arg-type]
-
-    assert await service.expire_stale() == 1
-
-    await db_session.refresh(stale)
-    await db_session.refresh(future)
-    assert (stale.status, future.status) == (BookingStatus.EXPIRED, BookingStatus.PENDING)
 
 
 # --- reading ----------------------------------------------------------------------------

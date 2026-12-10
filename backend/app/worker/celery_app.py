@@ -14,6 +14,15 @@ QUEUES = ("default", "emails", "ai")
 TASK_MODULES = ["app.worker.system", "app.modules.auth.tasks", "app.modules.bookings.tasks"]
 
 
+MAINTENANCE_EVERY_SECONDS = 300
+# A run that waited longer than its interval is pointless: the next one is already queued.
+_PERIODIC = {"expires": MAINTENANCE_EVERY_SECONDS - 30}
+BEAT_SCHEDULE = {
+    name: {"task": f"bookings.{name}", "schedule": MAINTENANCE_EVERY_SECONDS, "options": _PERIODIC}
+    for name in ("expire_stale", "complete_finished", "send_reminders")
+}
+
+
 def create_celery(settings: Settings) -> Celery:
     app = Celery(
         "mentorhub",
@@ -45,7 +54,7 @@ def create_celery(settings: Settings) -> Celery:
         # Events feed Flower (observability profile).
         worker_send_task_events=True,
         task_send_sent_event=True,
-        beat_schedule={},
+        beat_schedule=BEAT_SCHEDULE,
     )
     return app
 
