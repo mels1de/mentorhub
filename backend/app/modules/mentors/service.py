@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import Collection
 from datetime import timedelta
+from decimal import Decimal
 from typing import Annotated
 
 import structlog
@@ -75,6 +76,21 @@ class MentorService:
         if profile is None:
             raise MentorNotFoundError("Mentor not found.")
         return profile
+
+    async def lock_for_rating(self, mentor_id: uuid.UUID) -> MentorProfile:
+        """Lock the profile so concurrent reviews update its rating one after another."""
+        profile = await self.repo.lock(mentor_id)
+        if profile is None:
+            raise MentorNotFoundError("Mentor not found.")
+        return profile
+
+    def set_rating(self, profile: MentorProfile, average: Decimal | None, count: int) -> None:
+        """Store the review aggregate; the caller commits, then calls `rating_committed`."""
+        profile.rating_avg = None if average is None else average.quantize(Decimal("0.01"))
+        profile.reviews_count = count
+
+    async def rating_committed(self) -> None:
+        await self.cache.invalidate(CATALOG_CACHE)
 
     async def get_own(self, user: User, *, for_update: bool = False) -> MentorProfile:
         profile = await self.repo.get_by_user(user.id, for_update=for_update)
