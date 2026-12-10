@@ -101,6 +101,26 @@ Register mentees and mentors through the API or the UI. Admins only from the CLI
 make create-admin email=admin@example.com   # prompts for the password
 ```
 
+### Demo data
+
+```bash
+make seed                      # skills, 30 mentors, 20 mentees, bookings, reviews
+make seed-reset confirm=yes    # deletes ALL app data first, then seeds again
+```
+
+Every seeded account uses the password `12312312`: `admin@example.com`,
+`mentor@example.com`, `mentee@example.com`, plus generated `first.last@example.com` people.
+The data is deterministic (fixed random seeds) and written through the services, so it
+obeys the same rules as real requests; only past bookings are inserted directly.
+
+Because the password is public, the seed refuses to run unless `ENVIRONMENT=local`, and
+`app/seed` is excluded from Docker images (`.dockerignore`). A shared server never gets it.
+
+### Dev tools
+
+In `make fe-dev` the header links the local mailbox (Mailpit) and a dev tools list on the
+status page (Swagger, RabbitMQ, RustFS). Production bundles don't contain these links.
+
 ## API types for the frontend
 
 After changing the API, with the backend running:

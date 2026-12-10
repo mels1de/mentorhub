@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up up-full down build ps logs restart migrate revision create-admin shell test test-unit lint fmt \
+.PHONY: help up up-full down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
 	fe-dev fe-test fe-lint gen-api
 
 COMPOSE := docker compose
@@ -35,6 +35,13 @@ migrate: ## Apply migrations
 revision: ## Autogenerate a migration: make revision m="add users"
 	@test -n "$(m)" || (echo 'usage: make revision m="message"' && exit 1)
 	$(COMPOSE) run --rm migrate alembic revision --autogenerate -m "$(m)"
+
+seed: ## Fill the local database with demo data (password 12312312 for every account)
+	$(COMPOSE) exec backend python -m app.seed
+
+seed-reset: ## Delete ALL local app data, then seed again: make seed-reset confirm=yes
+	@test "$(confirm)" = "yes" || (echo 'This deletes every user, profile, booking and review. Run: make seed-reset confirm=yes' && exit 1)
+	$(COMPOSE) exec backend python -m app.seed --reset
 
 create-admin: ## Create an admin account: make create-admin email=you@example.com
 	@test -n "$(email)" || (echo 'usage: make create-admin email=you@example.com' && exit 1)
