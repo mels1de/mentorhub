@@ -64,9 +64,11 @@ def create_celery(settings: Settings) -> Celery:
         broker_connection_retry_on_startup=True,
         enable_utc=True,
         timezone="UTC",
-        # Events feed Flower (observability profile).
+        # Events feed Flower. RabbitMQ 4 refuses transient non-exclusive queues, which is
+        # what an event receiver declares by default; an exclusive one is allowed.
         worker_send_task_events=True,
         task_send_sent_event=True,
+        event_queue_exclusive=True,
         beat_schedule=BEAT_SCHEDULE,
     )
     return app

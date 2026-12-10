@@ -10,7 +10,7 @@ x-backend: &backend
     - path: .env
       required: false
   # Overrides .env: inside the Compose network services are reached by name on default ports.
-  environment:
+  environment: &backend-env
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
     REDIS_HOST: redis
@@ -164,6 +164,22 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+    restart: unless-stopped
+
+  # Celery monitoring: workers, queues, every task with its arguments, runtime and result.
+  # Our own image and app, so task names and settings match the workers.
+  flower:
+    <<: *backend
+    command: ["celery", "-A", "app.worker.celery_app", "flower", "--port=5555"]
+    environment:
+      <<: *backend-env
+      # Local only (bound to 127.0.0.1); a deployed Flower needs --basic-auth.
+      FLOWER_UNAUTHENTICATED_API: "true"
+    ports:
+      - "127.0.0.1:${FLOWER_PORT:-15555}:5555"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
 
   rustfs:
