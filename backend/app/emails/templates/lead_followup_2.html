@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button %}
+{% block content %}
+<p>Hi {{ name }},</p>
+<p>A week ago you wrote that you want to: <em>{{ goal }}</em></p>
+<p>One session with someone who has done it before often saves weeks. This is our last email about it; if the timing is wrong, no problem.</p>
+{{ button(catalog_url, "Find a mentor") }}
+{% endblock %}
+{% block footer %}You get this email because you asked to be matched with a mentor. <a href="{{ unsubscribe_url }}" style="color:#64748b;">Unsubscribe</a>{% endblock %}

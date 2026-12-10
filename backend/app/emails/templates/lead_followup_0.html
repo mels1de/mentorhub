@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button %}
+{% from "_lead.html" import mentor_list %}
+{% block content %}
+<p>Hi {{ name }},</p>
+<p>Thanks for telling us what you're working towards:</p>
+<p style="padding:12px 16px;background:#f8fafc;border-left:3px solid #6366f1;">{{ goal }}</p>
+<p>MentorHub connects you with experienced engineers for one-to-one sessions. Browse mentors, check their free time and book a session in a couple of clicks.</p>
+{{ button(catalog_url, "Browse mentors") }}
+{{ mentor_list(mentors) }}
+{% endblock %}
+{% block footer %}You get this email because you asked to be matched with a mentor. <a href="{{ unsubscribe_url }}" style="color:#64748b;">Unsubscribe</a>{% endblock %}

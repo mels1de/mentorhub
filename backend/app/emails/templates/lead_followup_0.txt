@@ -1,0 +1,16 @@
+Hi {{ name }},
+
+Thanks for telling us what you're working towards:
+
+  {{ goal }}
+
+MentorHub connects you with experienced engineers for one-to-one sessions. Browse mentors, check their free time and book a session in a couple of clicks:
+{{ catalog_url }}
+{% for m in mentors %}
+
+- {{ m.name }}, {{ m.headline }}: {{ m.url }}
+{% endfor %}
+
+--
+You get this email because you asked to be matched with a mentor.
+Unsubscribe: {{ unsubscribe_url }}

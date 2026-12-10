@@ -1,0 +1,14 @@
+Hi {{ name }},
+
+These mentors get the best reviews from other learners right now:
+{% for m in mentors %}
+
+- {{ m.name }}, {{ m.headline }}: {{ m.url }}
+{% endfor %}
+
+Create a free account to book a session; it takes a minute:
+{{ register_url }}
+
+--
+You get this email because you asked to be matched with a mentor.
+Unsubscribe: {{ unsubscribe_url }}

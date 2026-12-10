@@ -24,6 +24,17 @@ CONTEXT: dict[str, dict[str, Any]] = {
     "reset_password": {"link": "http://app/reset-password#token=t", "minutes": 30},
     "login_code": {"code": "123456", "minutes": 10},
     **{
+        f"lead_followup_{step}": {
+            "name": "Ann",
+            "goal": "Learn FastAPI",
+            "catalog_url": "http://app/mentors",
+            "register_url": "http://app/register",
+            "mentors": [{"name": "Olena", "headline": "Python", "url": "http://app/mentors/1"}],
+            "unsubscribe_url": "http://app/unsubscribe?lead=1&token=t",
+        }
+        for step in range(3)
+    },
+    **{
         f"booking_{e}": BOOKING
         for e in (
             "requested",
@@ -41,7 +52,7 @@ CONTEXT: dict[str, dict[str, Any]] = {
 def test_every_email_has_both_versions_and_a_test_context() -> None:
     names = {p.stem for p in Path(TEMPLATES).glob("*.txt")}
 
-    assert names == {p.stem for p in Path(TEMPLATES).glob("*.html")} - {"base", "_macros"}
+    assert names == {p.stem for p in Path(TEMPLATES).glob("*.html")} - {"base", "_macros", "_lead"}
     assert names == set(CONTEXT)
 
 

@@ -3,6 +3,7 @@ from typing import Any
 
 from app.core.config import Settings, get_settings
 from app.modules.bookings.tasks import deliver_booking_event
+from app.modules.leads.tasks import deliver_followup
 from app.outbox import relay as outbox
 from app.worker.celery_app import celery_app
 from app.worker.runtime import task_resources
@@ -13,6 +14,10 @@ async def _dispatch(topic: str, payload: dict[str, Any]) -> None:
         case "booking":
             await outbox.in_thread(
                 lambda: deliver_booking_event.delay(payload["booking_id"], payload["event"])
+            )
+        case "lead_followup":
+            await outbox.in_thread(
+                lambda: deliver_followup.delay(payload["lead_id"], payload["step"])
             )
         case _:
             raise ValueError(f"Unknown outbox topic {topic!r}")

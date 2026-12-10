@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import button %}
+{% from "_lead.html" import mentor_list %}
+{% block content %}
+<p>Hi {{ name }},</p>
+<p>These mentors get the best reviews from other learners right now:</p>
+{{ mentor_list(mentors) }}
+<p>Create a free account to book a session; it takes a minute.</p>
+{{ button(register_url, "Create an account") }}
+{% endblock %}
+{% block footer %}You get this email because you asked to be matched with a mentor. <a href="{{ unsubscribe_url }}" style="color:#64748b;">Unsubscribe</a>{% endblock %}

@@ -56,6 +56,13 @@ async function logout(): Promise<void> {
         >
           Skills
         </RouterLink>
+        <RouterLink
+          v-if="auth.hasRole('admin')"
+          :to="{ name: 'admin-leads' }"
+          class="hover:underline"
+        >
+          Leads
+        </RouterLink>
         <span class="ml-auto"><NotificationBell /></span>
         <span class="text-slate-500">{{ auth.user?.email }}</span>
         <button type="button" class="text-slate-700 hover:underline" @click="logout">
@@ -63,7 +70,10 @@ async function logout(): Promise<void> {
         </button>
       </template>
       <template v-else>
-        <RouterLink :to="{ name: 'login' }" class="ml-auto hover:underline">Log in</RouterLink>
+        <RouterLink :to="{ name: 'get-matched' }" class="ml-auto hover:underline"
+          >Get matched</RouterLink
+        >
+        <RouterLink :to="{ name: 'login' }" class="hover:underline">Log in</RouterLink>
         <RouterLink :to="{ name: 'register' }" class="hover:underline">Sign up</RouterLink>
       </template>
     </nav>

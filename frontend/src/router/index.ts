@@ -33,6 +33,22 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/get-matched',
+      name: 'get-matched',
+      component: () => import('@/features/leads/GetMatchedView.vue'),
+    },
+    {
+      path: '/unsubscribe',
+      name: 'unsubscribe',
+      component: () => import('@/features/leads/UnsubscribeView.vue'),
+    },
+    {
+      path: '/admin/leads',
+      name: 'admin-leads',
+      component: () => import('@/features/admin/AdminLeadsView.vue'),
+      meta: { requiresAuth: true, roles: ['admin'] },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/LoginView.vue'),

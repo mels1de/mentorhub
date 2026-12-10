@@ -15,6 +15,7 @@ TASK_MODULES = [
     "app.worker.system",
     "app.modules.auth.tasks",
     "app.modules.bookings.tasks",
+    "app.modules.leads.tasks",
     "app.outbox.tasks",
 ]
 
@@ -34,6 +35,11 @@ BEAT_SCHEDULE["outbox_relay"] = {
     "options": {"expires": OUTBOX_EVERY_SECONDS - 1},
 }
 BEAT_SCHEDULE["outbox_purge"] = {"task": "outbox.purge", "schedule": 3600}
+BEAT_SCHEDULE["leads_followups"] = {
+    "task": "leads.stage_followups",
+    "schedule": MAINTENANCE_EVERY_SECONDS,
+    "options": _PERIODIC,
+}
 
 
 def create_celery(settings: Settings) -> Celery:

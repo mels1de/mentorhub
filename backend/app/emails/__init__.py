@@ -28,12 +28,14 @@ def _environment() -> Environment:
     )
 
 
-def render(name: str, *, to: str, subject: str, settings: Settings, **context: Any) -> EmailMessage:
+def render(
+    template: str, /, *, to: str, subject: str, settings: Settings, **context: Any
+) -> EmailMessage:
     env = _environment()
     values = {"app_url": settings.frontend_url.rstrip("/"), "subject": subject, **context}
     return EmailMessage(
         to=to,
         subject=subject,
-        text=env.get_template(f"{name}.txt").render(values).strip() + "\n",
-        html=env.get_template(f"{name}.html").render(values),
+        text=env.get_template(f"{template}.txt").render(values).strip() + "\n",
+        html=env.get_template(f"{template}.html").render(values),
     )
