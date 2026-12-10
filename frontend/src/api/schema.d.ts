@@ -790,6 +790,83 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/leads': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Capture Lead
+     * @description Ask to be matched with a mentor, without an account. Always 202, known email or not.
+     */
+    post: operations['capture_lead_api_v1_leads_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/leads/unsubscribe': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Unsubscribe
+     * @description POST from the page the email links to: mail scanners prefetch links with GET.
+     */
+    post: operations['unsubscribe_api_v1_leads_unsubscribe_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/leads': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Leads */
+    get: operations['list_leads_api_v1_admin_leads_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/leads/export.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Leads
+     * @description Every lead as CSV, streamed row by row so a large table never sits in memory.
+     */
+    get: operations['export_leads_api_v1_admin_leads_export_csv_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -967,6 +1044,76 @@ export interface components {
     }
     /** @enum {string} */
     ImageType: 'image/jpeg' | 'image/png' | 'image/webp'
+    /** LeadCreate */
+    LeadCreate: {
+      /** Name */
+      name: string
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /**
+       * Goal
+       * @description What the person wants to learn or achieve.
+       */
+      goal: string
+      /**
+       * Consent
+       * @description Agreement to be emailed about mentoring.
+       * @constant
+       */
+      consent: true
+      /** Utm Source */
+      utm_source?: string | null
+      /** Utm Medium */
+      utm_medium?: string | null
+      /** Utm Campaign */
+      utm_campaign?: string | null
+    }
+    /** LeadRead */
+    LeadRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Email */
+      email: string
+      /** Goal */
+      goal: string
+      /** Utm Source */
+      utm_source: string | null
+      /** Utm Medium */
+      utm_medium: string | null
+      /** Utm Campaign */
+      utm_campaign: string | null
+      /**
+       * Consent At
+       * Format: date-time
+       */
+      consent_at: string
+      /** Followups Sent */
+      followups_sent: number
+      /** Unsubscribed At */
+      unsubscribed_at: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** LeadReceived */
+    LeadReceived: {
+      /**
+       * Status
+       * @default received
+       * @constant
+       */
+      status: 'received'
+    }
     /** LiveResponse */
     LiveResponse: {
       /**
@@ -1232,6 +1379,22 @@ export interface components {
       /** Is Published */
       is_published: boolean
     }
+    /** Page[LeadRead] */
+    Page_LeadRead_: {
+      /** Items */
+      items: components['schemas']['LeadRead'][]
+      /**
+       * Total
+       * @description Number of items matching the query, across all pages.
+       */
+      total: number
+      /** Page */
+      page: number
+      /** Size */
+      size: number
+      /** Pages */
+      pages: number
+    }
     /** Page[MentorCard] */
     Page_MentorCard_: {
       /** Items */
@@ -1473,6 +1636,16 @@ export interface components {
     UnreadCount: {
       /** Count */
       count: number
+    }
+    /** Unsubscribe */
+    Unsubscribe: {
+      /**
+       * Lead
+       * Format: uuid
+       */
+      lead: string
+      /** Token */
+      token: string
     }
     /** UserRead */
     UserRead: {
@@ -3188,6 +3361,124 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Ticket']
         }
+      }
+    }
+  }
+  capture_lead_api_v1_leads_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LeadCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LeadReceived']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  unsubscribe_api_v1_leads_unsubscribe_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Unsubscribe']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_leads_api_v1_admin_leads_get: {
+    parameters: {
+      query?: {
+        /** @description Page number, starting at 1. */
+        page?: number
+        /** @description Items per page. */
+        size?: number
+        /** @description Part of the name or email. */
+        q?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_LeadRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  export_leads_api_v1_admin_leads_export_csv_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

@@ -1,0 +1,11 @@
+Hi {{ name }},
+
+A week ago you wrote that you want to: {{ goal }}
+
+One session with someone who has done it before often saves weeks. This is our last email about it; if the timing is wrong, no problem.
+
+Find a mentor: {{ catalog_url }}
+
+--
+You get this email because you asked to be matched with a mentor.
+Unsubscribe: {{ unsubscribe_url }}

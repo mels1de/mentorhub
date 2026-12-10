@@ -3,6 +3,7 @@
 from app.db.base import Base
 from app.modules.availability.models import AvailabilityOverride, AvailabilityRule
 from app.modules.bookings.models import Booking
+from app.modules.leads.models import Lead
 from app.modules.mentors.models import MentorProfile
 from app.modules.notifications.models import Notification
 from app.modules.reviews.models import Review
@@ -15,6 +16,7 @@ __all__ = [
     "AvailabilityRule",
     "Base",
     "Booking",
+    "Lead",
     "MentorProfile",
     "Notification",
     "OutboxEvent",
