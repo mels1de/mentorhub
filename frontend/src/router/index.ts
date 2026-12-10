@@ -10,6 +10,17 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/mentors',
+      name: 'catalog',
+      component: () => import('@/features/catalog/CatalogView.vue'),
+    },
+    {
+      path: '/mentors/:id',
+      name: 'mentor',
+      component: () => import('@/features/mentor-page/MentorPageView.vue'),
+      props: true,
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/LoginView.vue'),
