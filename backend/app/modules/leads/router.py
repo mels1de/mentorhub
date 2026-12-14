@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 from app.core.pagination import Page
 from app.core.rate_limit import rate_limit
 from app.modules.auth.dependencies import AdminUser
+from app.modules.captcha.dependencies import captcha
 from app.modules.leads.schemas import (
     LeadCreate,
     LeadListParams,
@@ -21,13 +22,14 @@ router = APIRouter(prefix="/leads", tags=["leads"])
 admin_router = APIRouter(prefix="/admin/leads", tags=["leads"])
 
 LIMIT_LEADS = Depends(rate_limit("leads", limit=5, window=timedelta(minutes=10)))
+CAPTCHA_LEAD = Depends(captcha("lead"))
 CSV_COLUMNS = (
     "created_at", "name", "email", "goal", "utm_source", "utm_medium", "utm_campaign",
     "consent_at", "followups_sent", "unsubscribed_at",
 )  # fmt: skip
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, dependencies=[LIMIT_LEADS])
+@router.post("", status_code=status.HTTP_202_ACCEPTED, dependencies=[LIMIT_LEADS, CAPTCHA_LEAD])
 async def capture_lead(data: LeadCreate, leads: LeadServiceDep) -> LeadReceived:
     """Ask to be matched with a mentor, without an account. Always 202, known email or not."""
     await leads.capture(data)

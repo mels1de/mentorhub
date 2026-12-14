@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import { submitLead } from '@/api/leads'
@@ -8,6 +8,7 @@ import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextArea from '@/components/ui/TextArea.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { prepareCaptcha } from '@/lib/captcha'
 
 const route = useRoute()
 const name = ref('')
@@ -18,6 +19,9 @@ const errors = ref<Record<string, string>>({})
 const serverError = ref<string | null>(null)
 const sending = ref(false)
 const sent = ref(false)
+
+// A failed load is retried on submit.
+onMounted(() => void prepareCaptcha().catch(() => undefined))
 
 // Campaign links (?utm_source=…) tell us which channel brought the lead.
 const utm = computed(() => {

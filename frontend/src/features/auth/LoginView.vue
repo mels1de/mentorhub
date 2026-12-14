@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import type { OtpChallenge } from '@/api/auth'
@@ -9,6 +9,7 @@ import AlertMessage from '@/components/ui/AlertMessage.vue'
 import AuthCard from '@/components/ui/AuthCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { prepareCaptcha } from '@/lib/captcha'
 import { zodSchema } from '@/lib/zodSchema'
 import { useAuthStore } from '@/stores/auth'
 
@@ -19,6 +20,9 @@ import { loginSchema } from './schemas'
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+
+// A failed load is retried on submit.
+onMounted(() => void prepareCaptcha().catch(() => undefined))
 
 const challenge = ref<OtpChallenge | null>(null)
 const serverError = ref<string | null>(null)

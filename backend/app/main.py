@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
+import httpx
 import structlog
 from fastapi import FastAPI
 
@@ -13,10 +14,12 @@ from app.core.openapi import install_problem_openapi
 from app.core.problem_details import register_exception_handlers
 from app.db.redis import create_redis
 from app.db.session import create_engine, create_session_factory
+from app.integrations.captcha.siteverify import create_captcha_verifier
 from app.integrations.storage.s3 import S3ObjectStorage
 from app.modules.auth import router as auth_router
 from app.modules.availability import router as availability_router
 from app.modules.bookings import router as bookings_router
+from app.modules.captcha import router as captcha_router
 from app.modules.leads import router as leads_router
 from app.modules.mentors import router as mentors_router
 from app.modules.notifications import router as notifications_router
@@ -26,6 +29,7 @@ from app.modules.users import router as users_router
 from app.realtime import router as realtime_router
 
 API_PREFIX = "/api/v1"
+EXTERNAL_HTTP_TIMEOUT = httpx.Timeout(3.0)
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -37,10 +41,13 @@ def make_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncContex
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.redis = create_redis(settings)
+        app.state.http = httpx.AsyncClient(timeout=EXTERNAL_HTTP_TIMEOUT)
+        app.state.captcha = create_captcha_verifier(settings, app.state.http)
         logger.info("startup", app=app.title)
         try:
             yield
         finally:
+            await app.state.http.aclose()
             await app.state.redis.aclose()
             await engine.dispose()
             logger.info("shutdown", app=app.title)
@@ -67,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reviews_router.router, prefix=API_PREFIX)
     app.include_router(notifications_router.router, prefix=API_PREFIX)
     app.include_router(realtime_router.router, prefix=API_PREFIX)
+    app.include_router(captcha_router.router, prefix=API_PREFIX)
     app.include_router(leads_router.router, prefix=API_PREFIX)
     app.include_router(leads_router.admin_router, prefix=API_PREFIX)
     app.include_router(realtime_router.ws_router)

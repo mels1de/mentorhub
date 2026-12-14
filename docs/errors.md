@@ -142,6 +142,10 @@ completing before the end.
 ## review_locked
 `422`. A review can be changed or deleted only within 7 days of writing it.
 
+## captcha_failed
+`403`. The captcha token in `X-Captcha-Token` is missing, expired, already used, issued for
+another form, or scored too low. Get a new token and retry.
+
 ## upstream_error
 `502`. An external service (storage, email, captcha, maps, LLM) returned an unusable answer.
 

@@ -1,3 +1,5 @@
+import { captchaHeaders } from '@/lib/captcha'
+
 import type { components } from './schema'
 import { http } from './http'
 
@@ -8,7 +10,7 @@ export type Lead = Schemas['LeadRead']
 export type LeadPage = Schemas['Page_LeadRead_']
 
 export async function submitLead(body: LeadCreate): Promise<void> {
-  await http.post('/leads', body)
+  await http.post('/leads', body, { headers: await captchaHeaders('lead') })
 }
 
 export async function unsubscribe(lead: string, token: string): Promise<void> {

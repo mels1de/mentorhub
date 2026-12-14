@@ -71,7 +71,13 @@ class FakeEmailSender:
 class FakeCaptcha:
     result: CaptchaResult = field(default_factory=lambda: CaptchaResult(success=True, score=0.9))
 
-    async def verify(self, token: str, *, remote_ip: str | None = None) -> CaptchaResult:
+    error: Exception | None = None
+    tokens: list[str] = field(default_factory=list)
+
+    async def verify(self, token: str) -> CaptchaResult:
+        self.tokens.append(token)
+        if self.error:
+            raise self.error
         return self.result
 
 

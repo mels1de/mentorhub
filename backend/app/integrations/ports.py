@@ -69,11 +69,12 @@ class CaptchaResult:
     success: bool
     # reCAPTCHA v3 only; Turnstile gives a plain pass/fail.
     score: float | None = None
+    # None: the provider did not say (Turnstile test keys).
     action: str | None = None
 
 
 class CaptchaVerifier(Protocol):
-    async def verify(self, token: str, *, remote_ip: str | None = None) -> CaptchaResult: ...
+    async def verify(self, token: str) -> CaptchaResult: ...
 
 
 # --- geocoding -----------------------------------------------------------------------

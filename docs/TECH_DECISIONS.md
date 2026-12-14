@@ -123,6 +123,7 @@ Use them as the starting point; `uv add` / `npm install` will pick the latest co
 
 - **reCAPTCHA v3** keys are now managed in a Google Cloud project; verify score + expected
   `action`. Keep it behind a `CaptchaVerifier` port (Cloudflare Turnstile = drop-in).
+  There are no test keys for v3; Turnstile has published ones that work on localhost (ADR-0026).
 - **Google Maps**: Places Autocomplete on the frontend, Geocoding on the backend; needs a
   billing-enabled Google Cloud project — restrict keys by HTTP referrer / API.
 - **DocuSign**: free developer sandbox; webhooks via Connect with HMAC verification.

@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
@@ -15,6 +16,10 @@ MIN_SECRET_KEY_LENGTH = 32
 type Environment = Literal["local", "test", "production"]
 type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 type LogFormat = Literal["console", "json"]
+type CaptchaProvider = Literal["disabled", "recaptcha", "turnstile"]
+
+# Published by Cloudflare: they accept any visitor, so they are for development only.
+TURNSTILE_TEST_SECRET = re.compile(r"[123]x0{20,}AA")
 
 
 class Settings(BaseSettings):
@@ -96,6 +101,17 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    captcha_provider: CaptchaProvider = "disabled"
+    captcha_site_key: str = ""
+    captcha_secret_key: SecretStr = SecretStr("")
+    # reCAPTCHA v3 only: refuse requests that score lower (0.0 = bot, 1.0 = human).
+    captcha_min_score: float = Field(default=0.5, ge=0, le=1)
+
+    @property
+    def captcha_uses_test_keys(self) -> bool:
+        secret = self.captcha_secret_key.get_secret_value()
+        return TURNSTILE_TEST_SECRET.fullmatch(secret) is not None
+
     otp_ttl_minutes: int = Field(default=10, ge=1, le=30)
     otp_max_attempts: int = Field(default=5, ge=1, le=10)
     otp_lockout_minutes: int = Field(default=15, ge=1, le=1440)
@@ -104,6 +120,15 @@ class Settings(BaseSettings):
     refresh_token_ttl_days: int = Field(default=7, ge=1, le=30)
     # Browsers treat http://localhost as a secure context, so Secure cookies work locally too.
     cookie_secure: bool = True
+
+    @model_validator(mode="after")
+    def _require_captcha_keys(self) -> Self:
+        if self.captcha_provider != "disabled" and not (
+            self.captcha_site_key and self.captcha_secret_key.get_secret_value()
+        ):
+            msg = "CAPTCHA_PROVIDER needs CAPTCHA_SITE_KEY and CAPTCHA_SECRET_KEY"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _refuse_insecure_production_config(self) -> Self:
@@ -115,6 +140,9 @@ class Settings(BaseSettings):
             raise ValueError(msg)
         if self.debug:
             msg = "DEBUG must be false in production"
+            raise ValueError(msg)
+        if self.captcha_provider == "turnstile" and self.captcha_uses_test_keys:
+            msg = "Turnstile test keys accept everyone; use real keys in production"
             raise ValueError(msg)
         return self
 

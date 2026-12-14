@@ -21,6 +21,7 @@ from app.modules.auth.schemas import (
     TwoFactorToggleRequest,
 )
 from app.modules.auth.service import AuthServiceDep, IssuedTokens, OtpChallenge
+from app.modules.captcha.dependencies import captcha
 from app.modules.users.schemas import UserRead
 
 REFRESH_COOKIE = "refresh_token"
@@ -36,6 +37,10 @@ LIMIT_LOGIN = Depends(rate_limit("login", limit=10, window=MINUTE))
 LIMIT_OTP = Depends(rate_limit("otp", limit=10, window=MINUTE))
 LIMIT_REFRESH = Depends(rate_limit("refresh", limit=30, window=MINUTE))
 LIMIT_EMAIL = Depends(rate_limit("email", limit=5, window=15 * MINUTE))
+
+# After the rate limit, so a flood is stopped before it costs a call to the captcha vendor.
+CAPTCHA_REGISTER = Depends(captcha("register"))
+CAPTCHA_LOGIN = Depends(captcha("login"))
 
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
 
@@ -60,13 +65,17 @@ def _token_response(response: Response, tokens: IssuedTokens, settings: Settings
     return TokenResponse(access_token=tokens.access_token, expires_in=tokens.expires_in)
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED, dependencies=[LIMIT_REGISTER])
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[LIMIT_REGISTER, CAPTCHA_REGISTER],
+)
 async def register(data: RegisterRequest, auth: AuthServiceDep) -> UserRead:
     user = await auth.register(data)
     return UserRead.model_validate(user)
 
 
-@router.post("/login", dependencies=[LIMIT_LOGIN])
+@router.post("/login", dependencies=[LIMIT_LOGIN, CAPTCHA_LOGIN])
 async def login(
     data: LoginRequest, response: Response, auth: AuthServiceDep, settings: SettingsDep
 ) -> LoginResponse:
