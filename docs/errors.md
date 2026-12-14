@@ -152,6 +152,12 @@ another form, or scored too low. Get a new token and retry.
 ## conversation_full
 `409`. The AI conversation reached its 50 questions. Start a new one.
 
+## plan_not_found
+`404`. No such learning plan, or it belongs to someone else.
+
+## plan_conflict
+`409`. Another plan is still being written, or this one is not ready yet.
+
 ## ai_disabled
 `503`. AI features are turned off on this server (`LLM_PROVIDER`, `EMBEDDINGS_ENABLED`).
 

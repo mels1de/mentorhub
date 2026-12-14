@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.modules.ai.models import PlanStatus
 from app.modules.mentors.schemas import MentorCard, Rate
 
 Goal = Annotated[
@@ -86,3 +87,47 @@ class AnswerFailed(BaseModel):
 
 
 ChatEvent = Annotated[AnswerDelta | AnswerDone | AnswerFailed, Field(discriminator="type")]
+
+
+PLAN_WEEKS = 8
+type Level = Literal["beginner", "intermediate", "advanced"]
+
+
+class PlanWeek(BaseModel):
+    topic: str = Field(min_length=3, max_length=150)
+    tasks: list[Annotated[str, Field(min_length=3, max_length=300)]] = Field(
+        min_length=2, max_length=3
+    )
+    result: str = Field(min_length=3, max_length=300)
+
+
+class PlanDraft(BaseModel):
+    """What the model has to return. Anything else counts as a failed answer."""
+
+    weeks: list[PlanWeek] = Field(min_length=PLAN_WEEKS, max_length=PLAN_WEEKS)
+
+
+class PlanRequest(BaseModel):
+    goal: Goal
+    level: Level = "beginner"
+    hours_per_week: int = Field(5, ge=1, le=40)
+
+
+class PlanSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    goal: str
+    level: Level
+    hours_per_week: int
+    status: PlanStatus
+    done_weeks: list[int] = Field(description="Numbers of finished weeks, 1 to 8.")
+    created_at: datetime
+
+
+class PlanRead(PlanSummary):
+    weeks: list[PlanWeek] | None = Field(description="Eight weeks, or null until it is ready.")
+
+
+class WeekUpdate(BaseModel):
+    done: bool

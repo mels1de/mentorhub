@@ -32,6 +32,7 @@ const main = computed(() => [
   ...(auth.isAuthenticated
     ? [
         { name: 'ai-match', label: 'AI match' },
+        { name: 'plans', label: 'Learning plan' },
         { name: 'assistant', label: 'Assistant' },
       ]
     : [{ name: 'get-matched', label: 'Get matched' }]),

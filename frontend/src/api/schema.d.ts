@@ -964,6 +964,69 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/ai/plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Plans
+     * @description The caller's plans, the newest first.
+     */
+    get: operations['list_plans_api_v1_ai_plans_get']
+    put?: never
+    /**
+     * Request Plan
+     * @description Ask for an eight-week learning plan. It is written in the background: a notification
+     *     comes when it is ready, or ask for the plan again until it is no longer `pending`.
+     */
+    post: operations['request_plan_api_v1_ai_plans_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/ai/plans/{plan_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Plan */
+    get: operations['get_plan_api_v1_ai_plans__plan_id__get']
+    put?: never
+    post?: never
+    /** Delete Plan */
+    delete: operations['delete_plan_api_v1_ai_plans__plan_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/ai/plans/{plan_id}/weeks/{week}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Update Week
+     * @description Mark a week as done or not done.
+     */
+    put: operations['update_week_api_v1_ai_plans__plan_id__weeks__week__put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/geo/places': {
     parameters: {
       query?: never
@@ -1355,6 +1418,18 @@ export interface components {
       /** Has More */
       has_more: boolean
     }
+    /** CursorPage[PlanSummary] */
+    CursorPage_PlanSummary_: {
+      /** Items */
+      items: components['schemas']['PlanSummary'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
     /** CursorPage[ReviewRead] */
     CursorPage_ReviewRead_: {
       /** Items */
@@ -1444,6 +1519,8 @@ export interface components {
        */
       status: 'received'
     }
+    /** @enum {string} */
+    Level: 'beginner' | 'intermediate' | 'advanced'
     /** LiveResponse */
     LiveResponse: {
       /**
@@ -1944,6 +2021,85 @@ export interface components {
       /** Country */
       country: string | null
     }
+    /** PlanRead */
+    PlanRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Goal */
+      goal: string
+      level: components['schemas']['Level']
+      /** Hours Per Week */
+      hours_per_week: number
+      status: components['schemas']['PlanStatus']
+      /**
+       * Done Weeks
+       * @description Numbers of finished weeks, 1 to 8.
+       */
+      done_weeks: number[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /**
+       * Weeks
+       * @description Eight weeks, or null until it is ready.
+       */
+      weeks: components['schemas']['PlanWeek'][] | null
+    }
+    /** PlanRequest */
+    PlanRequest: {
+      /** Goal */
+      goal: string
+      /** @default beginner */
+      level: components['schemas']['Level']
+      /**
+       * Hours Per Week
+       * @default 5
+       */
+      hours_per_week: number
+    }
+    /**
+     * PlanStatus
+     * @enum {string}
+     */
+    PlanStatus: 'pending' | 'ready' | 'failed'
+    /** PlanSummary */
+    PlanSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Goal */
+      goal: string
+      level: components['schemas']['Level']
+      /** Hours Per Week */
+      hours_per_week: number
+      status: components['schemas']['PlanStatus']
+      /**
+       * Done Weeks
+       * @description Numbers of finished weeks, 1 to 8.
+       */
+      done_weeks: number[]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** PlanWeek */
+    PlanWeek: {
+      /** Topic */
+      topic: string
+      /** Tasks */
+      tasks: string[]
+      /** Result */
+      result: string
+    }
     /** PlatformStats */
     PlatformStats: {
       /** Mentors */
@@ -2256,6 +2412,11 @@ export interface components {
       sessions: number
       /** Amount */
       amount: string
+    }
+    /** WeekUpdate */
+    WeekUpdate: {
+      /** Done */
+      done: boolean
     }
     /** WeeklyScheduleWrite */
     WeeklyScheduleWrite: {
@@ -4226,6 +4387,169 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_plans_api_v1_ai_plans_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_PlanSummary_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  request_plan_api_v1_ai_plans_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlanRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanSummary']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  get_plan_api_v1_ai_plans__plan_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        plan_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  delete_plan_api_v1_ai_plans__plan_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        plan_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  update_week_api_v1_ai_plans__plan_id__weeks__week__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        plan_id: string
+        week: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['WeekUpdate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanRead']
+        }
       }
       /** @description Validation Error */
       422: {

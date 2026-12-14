@@ -33,6 +33,19 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/plans',
+      name: 'plans',
+      component: () => import('@/features/ai/PlansView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/plans/:id',
+      name: 'plan',
+      component: () => import('@/features/ai/PlanView.vue'),
+      props: true,
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/bookings',
       name: 'bookings',
       component: () => import('@/features/bookings/BookingsView.vue'),

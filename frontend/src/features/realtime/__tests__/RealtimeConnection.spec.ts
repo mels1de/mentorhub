@@ -86,7 +86,7 @@ describe('RealtimeConnection', () => {
     socket!.send({ type: 'ping' })
     expect(invalidate).not.toHaveBeenCalled()
     socket!.send({ type: 'notification' })
-    expect(keys(invalidate)).toEqual(['notifications', 'bookings'])
+    expect(keys(invalidate)).toEqual(['notifications', 'bookings', 'plans'])
   })
 
   it('reconnects with a new ticket after the connection drops', async () => {

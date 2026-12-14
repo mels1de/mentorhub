@@ -2,6 +2,7 @@ import time
 from collections.abc import Sequence
 
 import structlog
+from pydantic import BaseModel
 
 from app.integrations.exceptions import IntegrationError
 from app.integrations.ports import ChatMessage, LLMClient, TokenUsage
@@ -41,3 +42,19 @@ async def complete(
     if not answer:
         raise IntegrationError("The AI model gave an empty answer.")
     return answer
+
+
+async def generate[T: BaseModel](
+    llm: LLMClient,
+    messages: Sequence[ChatMessage],
+    *,
+    feature: str,
+    system: str,
+    schema: type[T],
+    max_tokens: int,
+) -> T:
+    """An answer in the shape of `schema`."""
+    started = time.perf_counter()
+    answer = await llm.generate(messages, system=system, schema=schema, max_tokens=max_tokens)
+    log_call(llm, feature, answer.usage, started)
+    return answer.value

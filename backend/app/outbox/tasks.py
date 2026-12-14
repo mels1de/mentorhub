@@ -2,7 +2,7 @@ import asyncio
 from typing import Any
 
 from app.core.config import Settings, get_settings
-from app.modules.ai.tasks import index_mentor
+from app.modules.ai.tasks import index_mentor, write_learning_plan
 from app.modules.bookings.tasks import deliver_booking_event
 from app.modules.leads.tasks import deliver_followup
 from app.outbox import relay as outbox
@@ -22,6 +22,8 @@ async def _dispatch(topic: str, payload: dict[str, Any]) -> None:
             )
         case "mentor_saved":
             await outbox.in_thread(lambda: index_mentor.delay(payload["mentor_id"]))
+        case "learning_plan":
+            await outbox.in_thread(lambda: write_learning_plan.delay(payload["plan_id"]))
         case _:
             raise ValueError(f"Unknown outbox topic {topic!r}")
 
