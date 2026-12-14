@@ -89,7 +89,7 @@ const source = (l: { utm_source: string | null; utm_campaign: string | null }) =
           <tbody class="divide-y divide-slate-100">
             <tr v-for="lead in leads.data.value.items" :key="lead.id" data-testid="lead-row">
               <td class="whitespace-nowrap px-3 py-2">
-                {{ new Date(lead.created_at).toLocaleDateString() }}
+                {{ new Date(lead.created_at).toLocaleDateString('en-GB') }}
               </td>
               <td class="px-3 py-2">{{ lead.name }}</td>
               <td class="px-3 py-2">{{ lead.email }}</td>

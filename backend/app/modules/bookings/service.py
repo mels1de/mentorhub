@@ -42,6 +42,7 @@ from app.modules.bookings.states import (
     WrongTimeError,
     apply,
 )
+from app.modules.bookings.stats import BookingStats
 from app.modules.mentors.exceptions import MentorNotFoundError
 from app.modules.mentors.service import MentorService, MentorServiceDep
 from app.modules.users.models import User, UserRole
@@ -125,6 +126,11 @@ class BookingService:
             raise error(message) from exc
         await self.notifier.flush()
         return booking
+
+    async def stats(
+        self, *, mentor_id: uuid.UUID | None = None, mentee_id: uuid.UUID | None = None
+    ) -> BookingStats:
+        return await self.repo.stats(_now(), mentor_id=mentor_id, mentee_id=mentee_id)
 
     async def page(self, user: User, params: BookingListParams) -> CursorPage[BookingRead]:
         if user.role is UserRole.MENTOR:

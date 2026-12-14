@@ -1,5 +1,6 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
+from decimal import Decimal
 
 from sqlalchemy import Select, func, select, update
 from sqlalchemy.dialects.postgresql import Range
@@ -11,6 +12,7 @@ from app.db.pagination import paginate_keyset
 from app.modules.availability.slots import Interval
 from app.modules.bookings.models import ACTIVE_STATUSES, Booking, BookingStatus
 from app.modules.bookings.schemas import BookingListParams, Period
+from app.modules.bookings.stats import WEEKS, BookingStats, Week, fill_weeks, week_start
 
 
 class BookingRepository:
@@ -63,6 +65,53 @@ class BookingRepository:
             CursorParams(cursor=params.cursor, limit=params.limit),
             order_by=[Booking.starts_at, Booking.id],
             descending=past,
+        )
+
+    async def stats(
+        self,
+        now: datetime,
+        *,
+        mentor_id: uuid.UUID | None = None,
+        mentee_id: uuid.UUID | None = None,
+    ) -> BookingStats:
+        """Of one mentor or one mentee; of the whole platform without either."""
+        whose = [Booking.mentor_id == mentor_id] if mentor_id else []
+        if mentee_id:
+            whose.append(Booking.mentee_id == mentee_id)
+        done = Booking.status == BookingStatus.COMPLETED
+        length = func.upper(Booking.slot) - func.lower(Booking.slot)
+        minutes = func.coalesce(func.sum(func.extract("epoch", length)).filter(done) / 60, 0)
+        people = Booking.mentor_id if mentee_id else Booking.mentee_id
+        totals = (
+            await self.session.execute(
+                select(
+                    func.count().filter(
+                        Booking.status == BookingStatus.CONFIRMED, func.upper(Booking.slot) > now
+                    ),
+                    minutes,
+                    func.coalesce(func.sum(Booking.price).filter(done), 0),
+                    func.count(people.distinct()).filter(done),
+                ).where(*whose)
+            )
+        ).one()
+        statuses = await self.session.execute(
+            select(Booking.status, func.count()).where(*whose).group_by(Booking.status)
+        )
+        first = now - timedelta(weeks=WEEKS)
+        week = func.date_trunc("week", Booking.starts_at, "UTC")
+        weeks = await self.session.execute(
+            select(week, func.count(), func.sum(Booking.price))
+            .where(*whose, done, Booking.starts_at > first)
+            .group_by(week)
+        )
+        found = {week_start(at): Week(week_start(at), n, amount) for at, n, amount in weeks}
+        return BookingStats(
+            by_status=dict.fromkeys(BookingStatus, 0) | dict(statuses.all()),
+            upcoming=totals[0],
+            minutes=int(totals[1]),
+            amount=Decimal(totals[2]),
+            people=totals[3],
+            weeks=fill_weeks(found, now),
         )
 
     async def expire_pending(self, now: datetime) -> list[uuid.UUID]:

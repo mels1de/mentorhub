@@ -17,7 +17,7 @@ const reviews = useInfiniteQuery({
 })
 
 const items = computed(() => reviews.data.value?.pages.flatMap((p) => p.items) ?? [])
-const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
+const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { dateStyle: 'medium' })
 </script>
 
 <template>

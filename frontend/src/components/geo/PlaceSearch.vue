@@ -59,13 +59,13 @@ function choose(place: Place): void {
     </p>
     <ul
       v-else-if="places"
-      class="absolute z-20 w-full overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-slate-200"
+      class="absolute z-20 mt-1.5 w-full animate-pop-in overflow-hidden rounded-xl bg-white p-1 shadow-xl ring-1 ring-slate-200"
       data-testid="places"
     >
       <li v-for="place in places" :key="place.label">
         <button
           type="button"
-          class="block w-full px-3 py-2 text-left text-sm hover:bg-indigo-50 focus:bg-indigo-50"
+          class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-indigo-50 focus:bg-indigo-50"
           @click="choose(place)"
         >
           {{ place.label }}

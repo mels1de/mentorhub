@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TimeWindow } from '@/api/availability'
+import SelectMenu from '@/components/ui/SelectMenu.vue'
 
 import { CLOCK_TIMES, MAX_WINDOWS_PER_DAY, nextWindow } from './availability'
 
@@ -18,7 +19,9 @@ function update(index: number, field: keyof TimeWindow, value: string): void {
   windows.value = windows.value.map((w, i) => (i === index ? { ...w, [field]: value } : w))
 }
 
-const selectClass = 'rounded-md border border-slate-300 bg-white px-2 py-1 text-sm'
+const TIMES = CLOCK_TIMES.map((time) => ({ value: time as string, label: time }))
+const STARTS = TIMES.slice(0, -1)
+const ENDS = TIMES.slice(1)
 </script>
 
 <template>
@@ -27,27 +30,21 @@ const selectClass = 'rounded-md border border-slate-300 bg-white px-2 py-1 text-
     <div class="flex-1 space-y-2">
       <p v-if="!windows.length" class="pt-1 text-sm text-slate-500">{{ emptyText }}</p>
       <div v-for="(window, index) in windows" :key="index" class="flex items-center gap-2">
-        <select
-          :value="window.start"
-          :aria-label="`${label}, window ${index + 1}, from`"
-          :class="selectClass"
-          @change="update(index, 'start', ($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="time in CLOCK_TIMES.slice(0, -1)" :key="time" :value="time">
-            {{ time }}
-          </option>
-        </select>
+        <SelectMenu
+          :model-value="window.start"
+          :label="`${label}, window ${index + 1}, from`"
+          size="sm"
+          :options="STARTS"
+          @update:model-value="update(index, 'start', $event)"
+        />
         <span aria-hidden="true">–</span>
-        <select
-          :value="window.end"
-          :aria-label="`${label}, window ${index + 1}, to`"
-          :class="selectClass"
-          @change="update(index, 'end', ($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="time in CLOCK_TIMES.slice(1)" :key="time" :value="time">
-            {{ time }}
-          </option>
-        </select>
+        <SelectMenu
+          :model-value="window.end"
+          :label="`${label}, window ${index + 1}, to`"
+          size="sm"
+          :options="ENDS"
+          @update:model-value="update(index, 'end', $event)"
+        />
         <button
           type="button"
           class="text-sm text-slate-500 hover:text-red-700"

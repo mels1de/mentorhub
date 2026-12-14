@@ -30,6 +30,15 @@ class ReviewRepository:
         average, count = (await self.session.execute(stmt)).one()
         return average, count
 
+    async def distribution(self, mentor_id: uuid.UUID) -> dict[int, int]:
+        stmt = (
+            select(Review.rating, func.count())
+            .where(Review.mentor_id == mentor_id)
+            .group_by(Review.rating)
+        )
+        rows = await self.session.execute(stmt)
+        return dict.fromkeys(range(1, 6), 0) | dict(rows.all())
+
     async def page(
         self, mentor_id: uuid.UUID, params: CursorParams
     ) -> tuple[list[Review], str | None]:

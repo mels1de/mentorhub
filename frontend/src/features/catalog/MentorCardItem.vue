@@ -10,7 +10,7 @@ defineProps<{ mentor: MentorCard }>()
 
 <template>
   <article
-    class="flex gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:ring-indigo-300"
+    class="flex gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-300"
     data-testid="mentor-card"
   >
     <MentorAvatar :name="mentor.display_name" :url="mentor.avatar_url" />

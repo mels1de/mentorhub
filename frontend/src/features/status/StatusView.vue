@@ -28,7 +28,7 @@ const banner: Record<Overall, { text: string; classes: string }> = {
 
 const checkedAt = computed(() => {
   const at = Math.max(dataUpdatedAt.value, errorUpdatedAt.value)
-  return at ? new Date(at).toLocaleTimeString() : null
+  return at ? new Date(at).toLocaleTimeString('en-GB') : null
 })
 </script>
 

@@ -35,3 +35,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0027](0027-mentor-map.md) | Map search: PostGIS radius / area / nearest, only rounded locations stored, MapLibre + OpenStreetMap | Accepted |
 | [0028](0028-ai-search-and-models.md) | AI: model ports, local Ollama, vector search chosen by measurement, streamed explanations | Accepted |
 | [0029](0029-ai-assistant.md) | AI assistant: answers from help articles with checked citations, whole turns saved after the stream | Accepted |
+| [0030](0030-dashboards-and-ui-kit.md) | Dashboards counted in SQL through the owning modules, own small charts, Reka UI for menus | Accepted |

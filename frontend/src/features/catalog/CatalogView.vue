@@ -7,6 +7,7 @@ import { fetchMapPoints, searchMentors } from '@/api/mentors'
 import { toProblem } from '@/api/problem'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import SelectMenu from '@/components/ui/SelectMenu.vue'
 import { useAllSkills } from '@/features/mentor/useOwnMentor'
 
 import CatalogFiltersPanel from './CatalogFiltersPanel.vue'
@@ -85,6 +86,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 const sortOptions = computed(() =>
   SORTS.filter(
     (s) =>
+      // Already there as the default, unless this URL asks for it by name.
+      (s.label !== defaultSort.value || s.value === filters.value.sort) &&
       (s.value !== 'relevance' || filters.value.q.length >= 2) &&
       (s.value !== 'distance' || filters.value.near !== null),
   ),
@@ -102,6 +105,8 @@ function clearFilters(): void {
   void router.replace({ query }).then(() => (search.value = ''))
 }
 const page = computed(() => results.data.value)
+// Phones only: there the filters would push every mentor below the fold.
+const showFilters = ref(false)
 </script>
 
 <template>
@@ -119,7 +124,20 @@ const page = computed(() => results.data.value)
     </header>
 
     <div class="grid gap-6 md:grid-cols-[16rem_1fr]">
-      <CatalogFiltersPanel :filters="filters" :skills="skills.data.value ?? []" @change="update" />
+      <button
+        type="button"
+        class="rounded-lg bg-white px-4 py-2 text-sm font-medium shadow-sm ring-1 ring-slate-300 md:hidden"
+        :aria-expanded="showFilters"
+        @click="showFilters = !showFilters"
+      >
+        {{ showFilters ? 'Hide filters' : 'Filters' }}
+      </button>
+      <CatalogFiltersPanel
+        :class="!showFilters && 'max-md:hidden'"
+        :filters="filters"
+        :skills="skills.data.value ?? []"
+        @change="update"
+      />
 
       <section class="space-y-4" aria-live="polite">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -152,21 +170,12 @@ const page = computed(() => results.data.value)
             >
               Clear filters
             </button>
-            <select
-              :value="filters.sort"
-              aria-label="Sort"
-              class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-              @change="
-                update({
-                  sort: ($event.target as HTMLSelectElement).value as CatalogFilters['sort'],
-                })
-              "
-            >
-              <option value="">{{ defaultSort }}</option>
-              <option v-for="s in sortOptions" :key="s.value" :value="s.value">
-                {{ s.label }}
-              </option>
-            </select>
+            <SelectMenu
+              :model-value="filters.sort"
+              label="Sort"
+              :options="[{ value: '' as const, label: defaultSort }, ...sortOptions]"
+              @update:model-value="update({ sort: $event })"
+            />
           </div>
         </div>
 
@@ -184,7 +193,10 @@ const page = computed(() => results.data.value)
         <AlertMessage v-if="results.error.value">{{
           toProblem(results.error.value).detail
         }}</AlertMessage>
-        <p v-else-if="!page" role="status" class="text-slate-600">Loading mentors…</p>
+        <div v-else-if="!page" role="status" class="space-y-3">
+          <span class="sr-only">Loading mentors…</span>
+          <div v-for="n in 4" :key="n" class="h-32 animate-pulse rounded-2xl bg-slate-200/70" />
+        </div>
         <div
           v-else-if="!page.items.length"
           class="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600"
@@ -193,8 +205,19 @@ const page = computed(() => results.data.value)
           No mentors match these filters. Try fewer skills, a wider price range or a larger area.
         </div>
         <template v-else>
-          <div :class="['space-y-3', results.isPlaceholderData.value && 'opacity-60']">
-            <MentorCardItem v-for="mentor in page.items" :key="mentor.id" :mentor="mentor" />
+          <div
+            :class="[
+              'space-y-3 transition-opacity',
+              results.isPlaceholderData.value && 'opacity-60',
+            ]"
+          >
+            <MentorCardItem
+              v-for="(mentor, index) in page.items"
+              :key="mentor.id"
+              :mentor="mentor"
+              class="stagger"
+              :style="{ '--i': index }"
+            />
           </div>
           <nav v-if="page.pages > 1" class="flex items-center justify-between" aria-label="Pages">
             <BaseButton

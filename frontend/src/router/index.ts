@@ -7,7 +7,6 @@ export const router = createRouter({
       path: '/',
       name: 'home',
       component: () => import('@/features/home/HomeView.vue'),
-      meta: { requiresAuth: true },
     },
     {
       path: '/mentors',

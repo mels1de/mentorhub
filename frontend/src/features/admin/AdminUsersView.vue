@@ -41,7 +41,7 @@ const { data, isPending, isError, error, isPlaceholderData } = useUsersPage(page
             <td class="px-4 py-2 capitalize">{{ user.role }}</td>
             <td class="px-4 py-2">{{ user.is_email_verified ? 'confirmed' : '—' }}</td>
             <td class="px-4 py-2">{{ user.is_2fa_enabled ? 'on' : 'off' }}</td>
-            <td class="px-4 py-2">{{ new Date(user.created_at).toLocaleDateString() }}</td>
+            <td class="px-4 py-2">{{ new Date(user.created_at).toLocaleDateString('en-GB') }}</td>
           </tr>
         </tbody>
       </table>
