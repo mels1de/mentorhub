@@ -98,6 +98,13 @@ class MentorService:
         # The prefix keeps map answers apart from list pages with the same filters.
         return await self.cache.get_or_load(CATALOG_CACHE, ("map", filters), _MAP_POINTS, load)
 
+    async def totals(self) -> tuple[int, int, Decimal | None]:
+        """Published mentors, their reviews, and the average over all those reviews."""
+        return await self.repo.totals()
+
+    async def top_skills(self, limit: int) -> list[tuple[Skill, int]]:
+        return await self.repo.top_skills(limit)
+
     async def get_published(self, mentor_id: uuid.UUID) -> MentorProfile:
         profile = await self.repo.get_published(mentor_id)
         if profile is None:

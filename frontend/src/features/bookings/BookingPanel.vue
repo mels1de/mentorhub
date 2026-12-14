@@ -58,12 +58,12 @@ watch([week, duration], () => (selected.value = null))
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const dayLabel = (day: string) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {
+  new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
   })
-const time = (d: Date) => d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+const time = (d: Date) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 const ends = computed(() =>
   selected.value ? new Date(selected.value.getTime() + duration.value * 60_000) : null,
 )

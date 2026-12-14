@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import type { Place } from '@/api/geo'
 import PlaceSearch from '@/components/geo/PlaceSearch.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import SelectMenu from '@/components/ui/SelectMenu.vue'
 
 import { RADII, roundPoint, type CatalogFilters } from './catalogQuery'
 
@@ -58,17 +59,15 @@ const onPlace = (place: Place) => goTo(place.lat, place.lng, place.city)
     </div>
     <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
     <p v-if="filters.near" class="flex flex-wrap items-center gap-2 text-sm" data-testid="near">
-      <label>
-        Within
-        <select
-          :value="filters.radius"
-          class="rounded-md border border-slate-300 bg-white px-2 py-1"
-          @change="emit('change', { radius: ($event.target as HTMLSelectElement).value })"
-        >
-          <option v-for="r in RADII" :key="r" :value="r">{{ r }} km</option>
-        </select>
-        of {{ filters.place || 'the chosen point' }}
-      </label>
+      Within
+      <SelectMenu
+        :model-value="filters.radius"
+        label="Distance"
+        size="sm"
+        :options="RADII.map((r) => ({ value: r, label: `${r} km` }))"
+        @update:model-value="emit('change', { radius: $event })"
+      />
+      of {{ filters.place || 'the chosen point' }}
       <button
         type="button"
         class="text-slate-600 hover:underline"

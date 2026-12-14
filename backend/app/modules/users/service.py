@@ -65,6 +65,9 @@ class UserService:
         user.is_2fa_enabled = enabled
         await self.session.commit()
 
+    async def count_by_role(self) -> dict[UserRole, int]:
+        return await self.repo.count_by_role()
+
     async def page(self, params: PageParams) -> tuple[list[User], int]:
         return await self.repo.page(params)
 

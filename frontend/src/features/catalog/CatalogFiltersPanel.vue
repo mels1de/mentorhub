@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import type { Skill } from '@/api/skills'
+import SelectMenu from '@/components/ui/SelectMenu.vue'
 
 import { RATINGS, type CatalogFilters } from './catalogQuery'
 
@@ -94,14 +95,13 @@ const input = 'block w-full rounded-md border border-slate-300 bg-white px-3 py-
 
     <section class="space-y-2">
       <h2 class="text-sm font-semibold text-slate-700">Rating</h2>
-      <select
-        :value="filters.minRating"
-        aria-label="Minimum rating"
-        :class="input"
-        @change="emit('change', { minRating: ($event.target as HTMLSelectElement).value })"
-      >
-        <option v-for="r in RATINGS" :key="r.value" :value="r.value">{{ r.label }}</option>
-      </select>
+      <SelectMenu
+        :model-value="filters.minRating"
+        label="Minimum rating"
+        :options="RATINGS"
+        class="w-full"
+        @update:model-value="emit('change', { minRating: $event })"
+      />
     </section>
   </aside>
 </template>

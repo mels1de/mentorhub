@@ -810,6 +810,77 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/dashboard/platform': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Platform Stats
+     * @description Public numbers for the landing page, up to 5 minutes old.
+     */
+    get: operations['platform_stats_api_v1_dashboard_platform_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard/mentee': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Mentee Dashboard */
+    get: operations['mentee_dashboard_api_v1_dashboard_mentee_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard/mentor': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Mentor Dashboard */
+    get: operations['mentor_dashboard_api_v1_dashboard_mentor_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/dashboard/admin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Admin Dashboard */
+    get: operations['admin_dashboard_api_v1_dashboard_admin_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/ai/match': {
     parameters: {
       query?: never
@@ -1014,6 +1085,20 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AdminDashboard */
+    AdminDashboard: {
+      /** Users */
+      users: {
+        [key: string]: number
+      }
+      /** Published Mentors */
+      published_mentors: number
+      /** Leads 30 Days */
+      leads_30_days: number
+      sessions: components['schemas']['SessionStats']
+      /** Top Skills */
+      top_skills: components['schemas']['SkillCount'][]
+    }
     /** AnswerDelta */
     AnswerDelta: {
       /**
@@ -1514,6 +1599,23 @@ export interface components {
        */
       avatar_url?: string | null
     }
+    /** MentorDashboard */
+    MentorDashboard: {
+      sessions: components['schemas']['SessionStats']
+      /** Rating Avg */
+      rating_avg: string | null
+      /** Reviews Count */
+      reviews_count: number
+      /**
+       * Ratings
+       * @description Number of reviews per star, 1 to 5.
+       */
+      ratings: {
+        [key: string]: number
+      }
+      /** Is Published */
+      is_published: boolean
+    }
     /**
      * MentorLocation
      * @description An area. Coordinates are rounded on input; the exact ones are never stored.
@@ -1842,6 +1944,22 @@ export interface components {
       /** Country */
       country: string | null
     }
+    /** PlatformStats */
+    PlatformStats: {
+      /** Mentors */
+      mentors: number
+      /**
+       * Sessions
+       * @description Completed so far.
+       */
+      sessions: number
+      /** Reviews */
+      reviews: number
+      /** Rating Avg */
+      rating_avg: string | null
+      /** Top Skills */
+      top_skills: components['schemas']['SkillCount'][]
+    }
     /** ReadyResponse */
     ReadyResponse: {
       status: components['schemas']['CheckStatus']
@@ -1896,6 +2014,38 @@ export interface components {
     }
     /** @enum {string} */
     SelfRegistrationRole: 'mentee' | 'mentor'
+    /** SessionStats */
+    SessionStats: {
+      /** By Status */
+      by_status: {
+        [key: string]: number
+      }
+      /**
+       * Upcoming
+       * @description Confirmed and not over yet.
+       */
+      upcoming: number
+      /**
+       * Minutes
+       * @description Length of all completed sessions.
+       */
+      minutes: number
+      /**
+       * Amount
+       * @description Agreed price of all completed sessions, in USD.
+       */
+      amount: string
+      /**
+       * People
+       * @description Different people met: mentors of a mentee, else mentees.
+       */
+      people: number
+      /**
+       * Weeks
+       * @description Completed sessions, last 12 weeks, oldest first.
+       */
+      weeks: components['schemas']['WeekStats'][]
+    }
     /**
      * SkillCategory
      * @enum {string}
@@ -1912,6 +2062,18 @@ export interface components {
       | 'management'
       | 'soft_skills'
       | 'other'
+    /** SkillCount */
+    SkillCount: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Mentors */
+      mentors: number
+    }
     /** SkillCreate */
     SkillCreate: {
       /** Name */
@@ -2082,6 +2244,19 @@ export interface components {
      * @enum {string}
      */
     UserRole: 'mentee' | 'mentor' | 'admin'
+    /** WeekStats */
+    WeekStats: {
+      /**
+       * Start
+       * Format: date
+       * @description Monday, in UTC.
+       */
+      start: string
+      /** Sessions */
+      sessions: number
+      /** Amount */
+      amount: string
+    }
     /** WeeklyScheduleWrite */
     WeeklyScheduleWrite: {
       /**
@@ -3819,6 +3994,86 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Ticket']
+        }
+      }
+    }
+  }
+  platform_stats_api_v1_dashboard_platform_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlatformStats']
+        }
+      }
+    }
+  }
+  mentee_dashboard_api_v1_dashboard_mentee_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionStats']
+        }
+      }
+    }
+  }
+  mentor_dashboard_api_v1_dashboard_mentor_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MentorDashboard']
+        }
+      }
+    }
+  }
+  admin_dashboard_api_v1_dashboard_admin_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AdminDashboard']
         }
       }
     }

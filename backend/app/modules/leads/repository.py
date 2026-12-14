@@ -72,3 +72,7 @@ class LeadRepository:
 
     async def count(self) -> int:
         return (await self.session.scalar(select(func.count()).select_from(Lead))) or 0
+
+    async def count_since(self, moment: datetime) -> int:
+        stmt = select(func.count()).select_from(Lead).where(Lead.created_at >= moment)
+        return (await self.session.scalar(stmt)) or 0

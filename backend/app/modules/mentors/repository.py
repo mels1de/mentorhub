@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Collection, Sequence
+from decimal import Decimal
 from typing import Any
 
 from geoalchemy2 import Geography
@@ -16,6 +17,7 @@ from app.modules.mentors.schemas import (
     MentorSort,
     SkillsMode,
 )
+from app.modules.skills.models import Skill
 from app.modules.users.models import User
 
 # word_similarity of "olna" to "Olena K. ..." is 0.4; the default threshold of 0.6 misses it.
@@ -73,6 +75,36 @@ class MentorRepository:
         return await paginate_offset(
             self.session, stmt, PageParams(page=params.page, size=params.size)
         )
+
+    async def totals(self) -> tuple[int, int, Decimal | None]:
+        """Published mentors, their reviews, and the average over all those reviews."""
+        reviews = func.sum(MentorProfile.reviews_count)
+        stmt = (
+            select(
+                func.count(),
+                func.coalesce(reviews, 0),
+                func.sum(MentorProfile.rating_avg * MentorProfile.reviews_count)
+                / func.nullif(reviews, 0),
+            )
+            .join(MentorProfile.user)
+            .where(MentorProfile.is_published, User.is_active)
+        )
+        mentors, count, average = (await self.session.execute(stmt)).one()
+        return mentors, count, average
+
+    async def top_skills(self, limit: int) -> list[tuple[Skill, int]]:
+        mentors = func.count()
+        stmt = (
+            select(Skill, mentors)
+            .join(mentor_skills, mentor_skills.c.skill_id == Skill.id)
+            .join(MentorProfile, MentorProfile.id == mentor_skills.c.mentor_id)
+            .join(MentorProfile.user)
+            .where(MentorProfile.is_published, User.is_active)
+            .group_by(Skill.id)
+            .order_by(mentors.desc(), Skill.name)
+            .limit(limit)
+        )
+        return [(skill, count) for skill, count in await self.session.execute(stmt)]
 
     async def map_points(
         self, filters: MentorFilters, *, limit: int

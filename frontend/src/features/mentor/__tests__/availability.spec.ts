@@ -84,7 +84,7 @@ describe('WeeklyScheduleEditor', () => {
       props: { availability: { timezone: 'UTC', weekly: [], overrides: [] }, save: saveFn() },
     })
 
-    expect(wrapper.get('select').element.value).toBe(browserTimeZone())
+    expect(wrapper.get('[role=combobox]').text()).toBe(browserTimeZone())
   })
 
   it('adds hours and saves the whole week', async () => {

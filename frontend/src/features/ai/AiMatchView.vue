@@ -118,7 +118,12 @@ async function search(): Promise<void> {
           >browse all mentors</RouterLink
         >.
       </p>
-      <div v-for="mentor in mentors" :key="mentor.id">
+      <div
+        v-for="(mentor, index) in mentors"
+        :key="mentor.id"
+        class="stagger"
+        :style="{ '--i': index }"
+      >
         <MentorCardItem :mentor="mentor" />
         <div
           class="mx-3 rounded-b-lg bg-indigo-50 px-4 py-3 text-sm text-slate-800"

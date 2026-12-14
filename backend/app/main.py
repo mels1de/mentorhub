@@ -23,6 +23,7 @@ from app.modules.auth import router as auth_router
 from app.modules.availability import router as availability_router
 from app.modules.bookings import router as bookings_router
 from app.modules.captcha import router as captcha_router
+from app.modules.dashboard import router as dashboard_router
 from app.modules.geo import router as geo_router
 from app.modules.leads import router as leads_router
 from app.modules.mentors import router as mentors_router
@@ -81,6 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reviews_router.router, prefix=API_PREFIX)
     app.include_router(notifications_router.router, prefix=API_PREFIX)
     app.include_router(realtime_router.router, prefix=API_PREFIX)
+    app.include_router(dashboard_router.router, prefix=API_PREFIX)
     app.include_router(ai_router.router, prefix=API_PREFIX)
     app.include_router(geo_router.router, prefix=API_PREFIX)
     app.include_router(captcha_router.router, prefix=API_PREFIX)

@@ -80,6 +80,9 @@ class LeadService:
             lead.next_followup_at = None
             await self.session.commit()
 
+    async def count_since(self, moment: datetime) -> int:
+        return await self.repo.count_since(moment)
+
     async def page(self, params: LeadListParams) -> Page[LeadRead]:
         items, total = await self.repo.page(params, params.q)
         return Page.create([LeadRead.model_validate(lead) for lead in items], total, params)

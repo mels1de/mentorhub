@@ -1,3 +1,75 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade: fade 0.3s ease-out backwards;
+  --animate-pop-in: pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pop-out: pop-in 0.12s ease-in reverse forwards;
+  --animate-grow-y: grow-y 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-grow-x: grow-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  summary,
+  [role='combobox'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-indigo-600);
+  }
+}
+
+@layer components {
+  /* Set --i to the position in the list: each item starts a moment after the one before it. */
+  .stagger {
+    animation: var(--animate-rise);
+    animation-delay: calc(min(var(--i, 0), 10) * 45ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

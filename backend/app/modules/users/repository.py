@@ -1,11 +1,11 @@
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.pagination import PageParams
 from app.db.pagination import paginate_offset
-from app.modules.users.models import User
+from app.modules.users.models import User, UserRole
 
 
 class UserRepository:
@@ -21,6 +21,10 @@ class UserRepository:
 
     def add(self, user: User) -> None:
         self.session.add(user)
+
+    async def count_by_role(self) -> dict[UserRole, int]:
+        rows = await self.session.execute(select(User.role, func.count()).group_by(User.role))
+        return dict.fromkeys(UserRole, 0) | dict(rows.all())
 
     async def page(self, params: PageParams) -> tuple[list[User], int]:
         stmt = select(User).order_by(User.created_at.desc(), User.id.desc())

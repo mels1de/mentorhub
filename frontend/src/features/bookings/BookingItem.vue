@@ -43,9 +43,9 @@ function run(action: BookingAction): void {
 const start = computed(() => new Date(props.booking.start))
 const when = computed(
   () =>
-    `${start.value.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ` +
-    `${start.value.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}–` +
-    new Date(props.booking.end).toLocaleTimeString(undefined, {
+    `${start.value.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ` +
+    `${start.value.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}–` +
+    new Date(props.booking.end).toLocaleTimeString('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
     }),

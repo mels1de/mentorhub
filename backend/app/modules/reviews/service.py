@@ -99,6 +99,10 @@ class ReviewService:
             has_more=cursor is not None,
         )
 
+    async def distribution(self, mentor_id: uuid.UUID) -> dict[int, int]:
+        """How many reviews gave 1, 2, 3, 4 and 5 stars."""
+        return await self.repo.distribution(mentor_id)
+
     async def _editable(self, user: User, review_id: uuid.UUID) -> Review:
         review = await self.repo.get(review_id)
         if review is None:
