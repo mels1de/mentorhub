@@ -2,12 +2,13 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+import structlog
 from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import PermissionDeniedError
-from app.core.pagination import CursorPage, CursorParams
+from app.core.pagination import CursorPage, CursorParams, Page
 from app.db.session import SessionDep
 from app.modules.bookings.models import BookingStatus
 from app.modules.bookings.service import BookingService, BookingServiceDep
@@ -18,12 +19,22 @@ from app.modules.reviews.exceptions import (
     ReviewNotAllowedError,
     ReviewNotFoundError,
 )
-from app.modules.reviews.models import Review
+from app.modules.reviews.models import Moderation, Review
 from app.modules.reviews.repository import ReviewRepository
-from app.modules.reviews.schemas import ReviewRead, ReviewWrite
+from app.modules.reviews.schemas import (
+    ModerationDecision,
+    ReviewAdminParams,
+    ReviewAdminRead,
+    ReviewRead,
+    ReviewWrite,
+)
 from app.modules.users.models import User
+from app.outbox import relay as outbox
 
 EDIT_WINDOW = timedelta(days=7)
+SAVED_TOPIC = "review_saved"
+
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class ReviewService:
@@ -44,12 +55,14 @@ class ReviewService:
 
         profile = await self.mentors.lock_for_rating(booking.mentor_id)
         review = Review(
+            id=uuid.uuid7(),
             booking_id=booking.id,
             mentor_id=booking.mentor_id,
             mentee_id=user.id,
             rating=data.rating,
             comment=data.comment,
         )
+        self._needs_check(review)
         self.repo.add(review)
         try:
             await self.session.flush()
@@ -72,7 +85,10 @@ class ReviewService:
     async def update(self, user: User, review_id: uuid.UUID, data: ReviewWrite) -> Review:
         review = await self._editable(user, review_id)
         profile = await self.mentors.lock_for_rating(review.mentor_id)
+        changed = review.comment != data.comment
         review.rating, review.comment = data.rating, data.comment
+        if changed:
+            self._needs_check(review)
         await self.session.flush()
         self.mentors.set_rating(profile, *await self.repo.aggregate(profile.id))
         await self.session.commit()
@@ -94,7 +110,7 @@ class ReviewService:
         await self.mentors.get_published(mentor_id)
         items, cursor = await self.repo.page(mentor_id, params)
         return CursorPage(
-            items=[ReviewRead.model_validate(r) for r in items],
+            items=[ReviewRead.of(r) for r in items],
             next_cursor=cursor,
             has_more=cursor is not None,
         )
@@ -102,6 +118,35 @@ class ReviewService:
     async def distribution(self, mentor_id: uuid.UUID) -> dict[int, int]:
         """How many reviews gave 1, 2, 3, 4 and 5 stars."""
         return await self.repo.distribution(mentor_id)
+
+    async def admin_page(self, params: ReviewAdminParams) -> Page[ReviewAdminRead]:
+        items, total = await self.repo.by_moderation(params.moderation, params)
+        return Page.create([ReviewAdminRead.model_validate(r) for r in items], total, params)
+
+    async def decide(
+        self, admin: User, review_id: uuid.UUID, decision: ModerationDecision
+    ) -> Review:
+        """The last word on a comment: the AI never changes it afterwards."""
+        review = await self.repo.get(review_id)
+        if review is None:
+            raise ReviewNotFoundError("Review not found.")
+        review.moderation = decision.moderation
+        await self.session.commit()
+        logger.info(
+            "review_moderated",
+            review_id=str(review_id),
+            admin_id=str(admin.id),
+            decision=decision.moderation.value,
+        )
+        return review
+
+    def _needs_check(self, review: Review) -> None:
+        review.moderation_reason = None
+        if review.comment is None:
+            review.moderation = Moderation.APPROVED
+            return
+        review.moderation = Moderation.PENDING
+        outbox.add(self.session, SAVED_TOPIC, {"review_id": str(review.id)})
 
     async def _editable(self, user: User, review_id: uuid.UUID) -> Review:
         review = await self.repo.get(review_id)

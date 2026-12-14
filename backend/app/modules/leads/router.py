@@ -24,8 +24,8 @@ admin_router = APIRouter(prefix="/admin/leads", tags=["leads"])
 LIMIT_LEADS = Depends(rate_limit("leads", limit=5, window=timedelta(minutes=10)))
 CAPTCHA_LEAD = Depends(captcha("lead"))
 CSV_COLUMNS = (
-    "created_at", "name", "email", "goal", "utm_source", "utm_medium", "utm_campaign",
-    "consent_at", "followups_sent", "unsubscribed_at",
+    "created_at", "name", "email", "goal", "topic", "intent", "utm_source", "utm_medium",
+    "utm_campaign", "consent_at", "followups_sent", "unsubscribed_at",
 )  # fmt: skip
 
 

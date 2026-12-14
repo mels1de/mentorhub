@@ -33,6 +33,7 @@ function review(id: string, rating: number): mentorsApi.Review {
     id,
     rating,
     comment: `Comment ${id}`,
+    comment_hidden: false,
     created_at: '2026-12-05T10:00:00Z',
     updated_at: '2026-12-05T10:00:00Z',
   }

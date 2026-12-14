@@ -4,9 +4,9 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.pagination import CursorParams
-from app.db.pagination import paginate_keyset
-from app.modules.reviews.models import Review
+from app.core.pagination import CursorParams, PageParams
+from app.db.pagination import paginate_keyset, paginate_offset
+from app.modules.reviews.models import Moderation, Review
 
 
 class ReviewRepository:
@@ -46,3 +46,14 @@ class ReviewRepository:
         return await paginate_keyset(
             self.session, stmt, params, order_by=[Review.created_at, Review.id]
         )
+
+    async def by_moderation(
+        self, status: Moderation, params: PageParams
+    ) -> tuple[list[Review], int]:
+        """The oldest first: they have waited the longest."""
+        stmt = (
+            select(Review)
+            .where(Review.moderation == status, Review.comment.is_not(None))
+            .order_by(Review.created_at, Review.id)
+        )
+        return await paginate_offset(self.session, stmt, params)

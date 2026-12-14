@@ -722,6 +722,90 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/admin/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Reviews To Moderate
+     * @description Comments by moderation status, by default those the AI has hidden. Oldest first.
+     */
+    get: operations['list_reviews_to_moderate_api_v1_admin_reviews_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/reviews/{review_id}/moderation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Moderate Review
+     * @description Show the comment or keep it hidden. The star rating counts in both cases.
+     */
+    put: operations['moderate_review_api_v1_admin_reviews__review_id__moderation_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/notes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read Notes
+     * @description The mentor sees everything, the mentee only a shared summary.
+     */
+    get: operations['read_notes_api_v1_bookings__booking_id__notes_get']
+    /**
+     * Write Notes
+     * @description Save private notes; the AI drafts a summary from them in the background.
+     */
+    put: operations['write_notes_api_v1_bookings__booking_id__notes_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/bookings/{booking_id}/notes/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Share Summary
+     * @description Share the checked summary with the mentee, or change a shared one.
+     */
+    put: operations['share_summary_api_v1_bookings__booking_id__notes_summary_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/notifications': {
     parameters: {
       query?: never
@@ -1449,6 +1533,8 @@ export interface components {
     }
     /** @enum {string} */
     ImageType: 'image/jpeg' | 'image/png' | 'image/webp'
+    /** @enum {string} */
+    Intent: 'ready' | 'exploring' | 'unclear'
     /** LeadCreate */
     LeadCreate: {
       /** Name */
@@ -1500,6 +1586,10 @@ export interface components {
        * Format: date-time
        */
       consent_at: string
+      /** @description What they want to learn, sorted by the AI. */
+      topic: components['schemas']['Topic'] | null
+      /** @description How close they are to booking, by the AI. */
+      intent: components['schemas']['Intent'] | null
       /** Followups Sent */
       followups_sent: number
       /** Unsubscribed At */
@@ -1788,6 +1878,29 @@ export interface components {
       /** Display Name */
       display_name: string
     }
+    /**
+     * Moderation
+     * @enum {string}
+     */
+    Moderation: 'pending' | 'approved' | 'flagged' | 'rejected'
+    /** ModerationDecision */
+    ModerationDecision: {
+      /**
+       * Moderation
+       * @enum {string}
+       */
+      moderation: 'approved' | 'rejected'
+    }
+    /**
+     * NotesStatus
+     * @enum {string}
+     */
+    NotesStatus: 'pending' | 'ready' | 'failed'
+    /** NotesWrite */
+    NotesWrite: {
+      /** Notes */
+      notes: string
+    }
     /** NotificationRead */
     NotificationRead: {
       /**
@@ -1939,6 +2052,22 @@ export interface components {
     Page_MentorCard_: {
       /** Items */
       items: components['schemas']['MentorCard'][]
+      /**
+       * Total
+       * @description Number of items matching the query, across all pages.
+       */
+      total: number
+      /** Page */
+      page: number
+      /** Size */
+      size: number
+      /** Pages */
+      pages: number
+    }
+    /** Page[ReviewAdminRead] */
+    Page_ReviewAdminRead_: {
+      /** Items */
+      items: components['schemas']['ReviewAdminRead'][]
       /**
        * Total
        * @description Number of items matching the query, across all pages.
@@ -2136,6 +2265,34 @@ export interface components {
       /** @default mentee */
       role: components['schemas']['SelfRegistrationRole']
     }
+    /** ReviewAdminRead */
+    ReviewAdminRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Mentor Id
+       * Format: uuid
+       */
+      mentor_id: string
+      /** Rating */
+      rating: number
+      /** Comment */
+      comment: string | null
+      moderation: components['schemas']['Moderation']
+      /**
+       * Moderation Reason
+       * @description The problem the AI saw in the comment.
+       */
+      moderation_reason: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
     /**
      * ReviewRead
      * @description Public: no mentee identity, accounts have no display name and emails are personal data.
@@ -2150,6 +2307,11 @@ export interface components {
       rating: number
       /** Comment */
       comment: string | null
+      /**
+       * Comment Hidden
+       * @description Hidden by moderation; only the author sees it.
+       */
+      comment_hidden: boolean
       /**
        * Created At
        * Format: date-time
@@ -2170,6 +2332,26 @@ export interface components {
     }
     /** @enum {string} */
     SelfRegistrationRole: 'mentee' | 'mentor'
+    /** SessionNotesRead */
+    SessionNotesRead: {
+      /**
+       * Booking Id
+       * Format: uuid
+       */
+      booking_id: string
+      /**
+       * Notes
+       * @description The mentor's own notes; null for the mentee.
+       */
+      notes: string | null
+      status: components['schemas']['NotesStatus']
+      /** Summary */
+      summary: string | null
+      /** Action Items */
+      action_items: string[]
+      /** Shared At */
+      shared_at: string | null
+    }
     /** SessionStats */
     SessionStats: {
       /** By Status */
@@ -2287,6 +2469,16 @@ export interface components {
       /** Content */
       content: string
     }
+    /** SummaryWrite */
+    SummaryWrite: {
+      /** Summary */
+      summary: string
+      /**
+       * Action Items
+       * @default []
+       */
+      action_items: string[]
+    }
     /** Ticket */
     Ticket: {
       /** Ticket */
@@ -2331,6 +2523,8 @@ export interface components {
        */
       expires_in: number
     }
+    /** @enum {string} */
+    Topic: 'programming' | 'data' | 'design' | 'management' | 'career' | 'other'
     /** TurnRead */
     TurnRead: {
       /** Position */
@@ -4035,6 +4229,177 @@ export interface operations {
       }
     }
   }
+  list_reviews_to_moderate_api_v1_admin_reviews_get: {
+    parameters: {
+      query?: {
+        /** @description Page number, starting at 1. */
+        page?: number
+        /** @description Items per page. */
+        size?: number
+        moderation?: components['schemas']['Moderation']
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ReviewAdminRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  moderate_review_api_v1_admin_reviews__review_id__moderation_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        review_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ModerationDecision']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReviewAdminRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  read_notes_api_v1_bookings__booking_id__notes_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionNotesRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  write_notes_api_v1_bookings__booking_id__notes_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NotesWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionNotesRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  share_summary_api_v1_bookings__booking_id__notes_summary_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        booking_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SummaryWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SessionNotesRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
   list_notifications_api_v1_notifications_get: {
     parameters: {
       query?: {
@@ -4689,6 +5054,7 @@ export interface operations {
         size?: number
         /** @description Part of the name or email. */
         q?: string | null
+        intent?: components['schemas']['Intent'] | null
       }
       header?: never
       path?: never

@@ -29,6 +29,7 @@ from app.modules.leads import router as leads_router
 from app.modules.mentors import router as mentors_router
 from app.modules.notifications import router as notifications_router
 from app.modules.reviews import router as reviews_router
+from app.modules.session_notes import router as session_notes_router
 from app.modules.skills import router as skills_router
 from app.modules.users import router as users_router
 from app.realtime import router as realtime_router
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(availability_router.router, prefix=API_PREFIX)
     app.include_router(bookings_router.router, prefix=API_PREFIX)
     app.include_router(reviews_router.router, prefix=API_PREFIX)
+    app.include_router(session_notes_router.router, prefix=API_PREFIX)
     app.include_router(notifications_router.router, prefix=API_PREFIX)
     app.include_router(realtime_router.router, prefix=API_PREFIX)
     app.include_router(dashboard_router.router, prefix=API_PREFIX)

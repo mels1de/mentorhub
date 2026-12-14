@@ -68,6 +68,12 @@ export const router = createRouter({
       component: () => import('@/features/leads/UnsubscribeView.vue'),
     },
     {
+      path: '/admin/reviews',
+      name: 'admin-reviews',
+      component: () => import('@/features/admin/AdminReviewsView.vue'),
+      meta: { requiresAuth: true, roles: ['admin'] },
+    },
+    {
       path: '/admin/leads',
       name: 'admin-leads',
       component: () => import('@/features/admin/AdminLeadsView.vue'),

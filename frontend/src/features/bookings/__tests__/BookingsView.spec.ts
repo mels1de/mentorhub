@@ -10,6 +10,9 @@ import { useAuthStore } from '@/stores/auth'
 import BookingsView from '../BookingsView.vue'
 
 vi.mock('@/api/bookings')
+vi.mock('@/api/notes', () => ({
+  fetchNotes: vi.fn<() => Promise<null>>().mockResolvedValue(null),
+}))
 const bookings = vi.mocked(api)
 
 const HOUR = 3_600_000
@@ -117,6 +120,7 @@ describe('BookingsView', () => {
       id: 'r1',
       rating: 4,
       comment: 'Helpful',
+      comment_hidden: false,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })

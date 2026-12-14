@@ -17,8 +17,15 @@ export async function unsubscribe(lead: string, token: string): Promise<void> {
   await http.post('/leads/unsubscribe', { lead, token })
 }
 
-export async function fetchLeads(page: number, size: number, q?: string): Promise<LeadPage> {
-  const params = { page, size, ...(q ? { q } : {}) }
+export type Intent = NonNullable<Lead['intent']>
+
+export async function fetchLeads(
+  page: number,
+  size: number,
+  q?: string,
+  intent?: Intent,
+): Promise<LeadPage> {
+  const params = { page, size, q, intent }
   return (await http.get<LeadPage>('/admin/leads', { params })).data
 }
 
