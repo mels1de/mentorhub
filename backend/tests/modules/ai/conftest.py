@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session_factory
 from app.modules.ai.dependencies import get_embeddings, get_llm
+from app.outbox.kick import get_kick
 from tests.fakes import FakeEmbeddings, FakeLLM
 from tests.modules.auth.helpers import bearer, create_user, login
 
@@ -39,6 +40,11 @@ async def ai_api(
         yield db_session
 
     app.dependency_overrides[get_session_factory] = lambda: session
+
+    async def no_broker() -> None:
+        return None
+
+    app.dependency_overrides[get_kick] = lambda: no_broker
     return api
 
 

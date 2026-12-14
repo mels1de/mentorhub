@@ -19,6 +19,7 @@ let attempts = 0
 function refresh(): void {
   void queryClient.invalidateQueries({ queryKey: ['notifications'] })
   void queryClient.invalidateQueries({ queryKey: ['bookings'] })
+  void queryClient.invalidateQueries({ queryKey: ['plans'] })
 }
 
 async function connect(): Promise<void> {

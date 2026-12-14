@@ -1,16 +1,13 @@
 import uuid
 
-import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.concurrency import run_in_threadpool
 
 from app.db.session import SessionDep
 from app.modules.bookings.events import BookingEvent, BookingNotifier
 from app.outbox import relay as outbox
+from app.outbox.kick import kick
 
 TOPIC = "booking"
-
-logger = structlog.stdlib.get_logger(__name__)
 
 
 class OutboxBookingNotifier:
@@ -27,13 +24,7 @@ class OutboxBookingNotifier:
         if not self.recorded:
             return
         self.recorded = False
-        from app.outbox.tasks import relay
-
-        try:
-            # Best effort: without this kick beat publishes the event within seconds anyway.
-            await run_in_threadpool(relay.delay)
-        except Exception:
-            logger.warning("outbox_kick_failed", exc_info=True)
+        await kick()
 
 
 class NoNotifier:

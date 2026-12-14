@@ -17,7 +17,8 @@ const EXAMPLES = [
   'I have just become a team lead and need help with managing people.',
 ]
 
-const goal = ref('')
+// A learning plan passes its goal along, in the history entry and not in the URL.
+const goal = ref(typeof history.state?.goal === 'string' ? history.state.goal : '')
 const maxPrice = ref('')
 const errors = ref<Record<string, string>>({})
 const problem = ref<string | null>(null)

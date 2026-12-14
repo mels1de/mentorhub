@@ -15,3 +15,13 @@ class ConversationFullError(AppError):
     status_code = 409
     code = "conversation_full"
     title = "Conflict"
+
+
+class PlanNotFoundError(NotFoundError):
+    code = "plan_not_found"
+
+
+class PlanConflictError(AppError):
+    status_code = 409
+    code = "plan_conflict"
+    title = "Conflict"
