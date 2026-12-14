@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from geoalchemy2 import Geography
@@ -50,6 +50,14 @@ class MentorRepository:
             .where(MentorProfile.id == mentor_id, MentorProfile.is_published, User.is_active)
         )
         return await self.session.scalar(stmt)
+
+    async def list_published(self, mentor_ids: Collection[uuid.UUID]) -> Sequence[MentorProfile]:
+        stmt = (
+            _with_skills()
+            .join(MentorProfile.user)
+            .where(MentorProfile.id.in_(mentor_ids), MentorProfile.is_published, User.is_active)
+        )
+        return (await self.session.scalars(stmt)).all()
 
     def add(self, profile: MentorProfile) -> None:
         self.session.add(profile)

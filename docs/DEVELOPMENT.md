@@ -138,6 +138,26 @@ CAPTCHA_SECRET_KEY=1x0000000000000000000000000000000AA
 With `2x` instead of `1x` in both keys every check fails. `CAPTCHA_PROVIDER=recaptcha` needs
 your own v3 keys; `CAPTCHA_MIN_SCORE` (0.5) sets how strict it is.
 
+### AI features
+
+Off by default. `make ai-up` starts Ollama, downloads the models once (about 4 GB) and turns
+the features on; a later plain `make up` turns them off again. No key or account is needed.
+
+```bash
+make ai-up        # start with local models and index the content
+make ai-index     # index changed help articles and profiles now (runs hourly anyway)
+make ai-eval      # measure the search quality
+```
+
+- Docker needs about 8 GB of memory. If explanations disappear and `docker compose logs ollama`
+  says `signal: killed`, the model ran out of memory: give Docker more.
+- `OLLAMA_THREADS` (6) matters a lot. On an M4 Pro (10 fast and 4 slow cores) one thread per core
+  gave 7 tokens/s, six threads 21.
+- Ollama installed on the Mac itself uses the GPU: `OLLAMA_URL=http://host.docker.internal:11434`.
+- Claude instead of the local model: put `ANTHROPIC_API_KEY` in `.env` and run
+  `LLM_PROVIDER=anthropic make ai-up`. `ANTHROPIC_MODEL` defaults to `claude-haiku-5-5`.
+  Goals and profile texts are then sent to Anthropic. Embeddings stay local.
+
 ## API types for the frontend
 
 After changing the API, with the backend running:

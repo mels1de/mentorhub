@@ -3,6 +3,7 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +15,7 @@ from app.modules.skills.schemas import SkillCreate
 from app.modules.skills.service import SkillService
 from app.modules.users.models import User, UserRole
 from app.modules.users.service import UserService
+from app.outbox.models import OutboxEvent
 from tests.fakes import FakeStorage
 from tests.modules.auth.helpers import bearer, create_user, login
 
@@ -406,3 +408,17 @@ async def test_failed_cleanup_does_not_fail_the_request(
 
     assert response.status_code == 200
     assert response.json()["avatar_url"]
+
+
+async def test_saving_a_profile_asks_for_a_new_ai_index(
+    api: AsyncClient, db_session: AsyncSession
+) -> None:
+    await create_user(db_session, role=UserRole.MENTOR)
+    skill = await create_skill(db_session, "Python")
+    headers = bearer(await login(api))
+
+    response = await api.put("/api/v1/mentors/me", json=profile_body(skill), headers=headers)
+
+    event = await db_session.scalar(select(OutboxEvent).where(OutboxEvent.topic == "mentor_saved"))
+    assert event is not None
+    assert event.payload == {"mentor_id": response.json()["id"]}

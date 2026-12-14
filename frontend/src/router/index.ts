@@ -21,6 +21,12 @@ export const router = createRouter({
       props: true,
     },
     {
+      path: '/match',
+      name: 'ai-match',
+      component: () => import('@/features/ai/AiMatchView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/bookings',
       name: 'bookings',
       component: () => import('@/features/bookings/BookingsView.vue'),

@@ -810,6 +810,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/ai/match': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Match Mentors
+     * @description Mentors for a goal described in your own words.
+     *
+     *     Server-sent events: first `matches` with the cards, then one `reason` per mentor.
+     */
+    post: operations['match_mentors_api_v1_ai_match_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/geo/places': {
     parameters: {
       query?: never
@@ -1241,6 +1263,44 @@ export interface components {
     MarkedRead: {
       /** Marked */
       marked: number
+    }
+    /** MatchExplained */
+    MatchExplained: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'reason'
+      /**
+       * Mentor Id
+       * Format: uuid
+       */
+      mentor_id: string
+      /**
+       * Reason
+       * @description Written by the AI; null if it was unavailable.
+       */
+      reason: string | null
+    }
+    /** MatchRequest */
+    MatchRequest: {
+      /**
+       * Goal
+       * @example I know Python basics and want my first backend job.
+       */
+      goal: string
+      /** Max Price */
+      max_price?: number | string | null
+    }
+    /** MatchesFound */
+    MatchesFound: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'matches'
+      /** Mentors */
+      mentors: components['schemas']['MentorCard'][]
     }
     /** MentorAvailability */
     MentorAvailability: {
@@ -3573,6 +3633,39 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Ticket']
+        }
+      }
+    }
+  }
+  match_mentors_api_v1_ai_match_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MatchRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/event-stream': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
         }
       }
     }

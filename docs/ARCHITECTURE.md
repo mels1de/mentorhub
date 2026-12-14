@@ -22,7 +22,7 @@ flowchart LR
   worker --> s3[(S3 storage<br/>RustFS / S3 / R2)]
   api -->|presigned URLs| s3
   worker --> smtp[SMTP<br/>Mailpit / provider]
-  worker --> llm[LLM APIs<br/>Anthropic · OpenAI · Ollama]
+  worker --> llm[LLM<br/>Ollama · Claude]
   api --> llm
   api --> ext[Photon (geocoding) · reCAPTCHA · DocuSign]
   prom[Prometheus] -->|scrape /metrics| api
@@ -57,8 +57,7 @@ erDiagram
   BOOKING ||--o| REVIEW : "gets"
   BOOKING ||--o| CONTRACT : "signed via DocuSign"
   USER ||--o{ NOTIFICATION : receives
-  MENTOR_PROFILE ||--o{ EMBEDDING_CHUNK : "indexed for RAG"
-  KNOWLEDGE_DOC ||--o{ EMBEDDING_CHUNK : "chunked into"
+  MENTOR_PROFILE ||--o| MENTOR_EMBEDDING : "indexed for AI match"
   USER ||--o{ AI_CONVERSATION : has
 
   USER {
@@ -82,11 +81,18 @@ erDiagram
     tstzrange slot
     enum status
   }
-  EMBEDDING_CHUNK {
-    uuid id PK
-    string source_type
-    uuid source_id
+  MENTOR_EMBEDDING {
+    uuid mentor_id PK
     text content
+    string fingerprint
+    vector embedding
+  }
+  KNOWLEDGE_CHUNK {
+    uuid id PK
+    string article
+    string title
+    text content
+    string fingerprint
     vector embedding
   }
 ```

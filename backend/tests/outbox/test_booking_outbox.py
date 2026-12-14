@@ -26,7 +26,8 @@ def kicks(monkeypatch: pytest.MonkeyPatch, app: FastAPI) -> list[object]:
 
 
 async def events(session: AsyncSession) -> list[dict[str, Any]]:
-    rows = await session.scalars(select(OutboxEvent).order_by(OutboxEvent.created_at))
+    stmt = select(OutboxEvent).where(OutboxEvent.topic == "booking")
+    rows = await session.scalars(stmt.order_by(OutboxEvent.created_at))
     return [row.payload for row in rows]
 
 
