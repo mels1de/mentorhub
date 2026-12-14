@@ -26,6 +26,11 @@ def get_engine(request: Request) -> AsyncEngine:
     return engine
 
 
+def get_session_factory(request: Request) -> async_sessionmaker[AsyncSession]:
+    factory: async_sessionmaker[AsyncSession] = request.app.state.session_factory
+    return factory
+
+
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
     session_factory: async_sessionmaker[AsyncSession] = request.app.state.session_factory
     # Services commit explicitly; close() rolls back whatever they did not commit.
@@ -35,3 +40,5 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 # scope="function": the session is closed before the response is sent, not after it.
 SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+# For a streaming endpoint that writes after its last byte, when SessionDep is already closed.
+SessionFactoryDep = Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)]

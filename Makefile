@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up up-full ai-up ai-index ai-eval down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
+.PHONY: help up up-full ai-up ai-index ai-eval ai-eval-answers down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
 	fe-dev fe-test fe-lint gen-api
 
 COMPOSE := docker compose
@@ -26,6 +26,9 @@ ai-index: ## Embed new and changed help articles and mentor profiles now
 
 ai-eval: ## Measure the AI search on the indexed demo data (needs ai-up)
 	cd backend && uv run python -m evals.retrieval
+
+ai-eval-answers: ## Ask the model the evaluation questions and check the answers (minutes)
+	cd backend && uv run python -m evals.answers
 
 down: ## Stop the stack, keep data volumes
 	$(COMPOSE) --profile web --profile ai down

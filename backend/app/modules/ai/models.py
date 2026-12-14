@@ -1,7 +1,17 @@
 import uuid
+from typing import Any
 
 from pgvector.sqlalchemy import VECTOR
-from sqlalchemy import ForeignKey, Index, SmallInteger, String, Text, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -49,3 +59,31 @@ class MentorEmbedding(TimestampMixin, IndexedText, Base):
     mentor_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("mentor_profiles.id", ondelete="CASCADE"), primary_key=True
     )
+
+
+class AIConversation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "ai_conversations"
+    __table_args__ = (Index("ix_ai_conversations_user_id_updated_at", "user_id", "updated_at"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(String(120))
+
+
+class AITurn(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """A question with its answer, written together: there is no half-finished state."""
+
+    __tablename__ = "ai_turns"
+    __table_args__ = (
+        # UNIQUE: two tabs asking at the same time can't both become turn 5.
+        UniqueConstraint("conversation_id", "position"),
+        CheckConstraint("position >= 1", name="position_positive"),
+    )
+
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ai_conversations.id", ondelete="CASCADE")
+    )
+    position: Mapped[int] = mapped_column(SmallInteger)
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    # A copy, not a link: the article may change after the answer was given.
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)

@@ -34,3 +34,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0026](0026-captcha.md) | Captcha on public forms: reCAPTCHA v3 or Turnstile behind a port, token bound to the form, fail open on outages | Accepted |
 | [0027](0027-mentor-map.md) | Map search: PostGIS radius / area / nearest, only rounded locations stored, MapLibre + OpenStreetMap | Accepted |
 | [0028](0028-ai-search-and-models.md) | AI: model ports, local Ollama, vector search chosen by measurement, streamed explanations | Accepted |
+| [0029](0029-ai-assistant.md) | AI assistant: answers from help articles with checked citations, whole turns saved after the stream | Accepted |
