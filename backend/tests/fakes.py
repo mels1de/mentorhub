@@ -1,23 +1,27 @@
 """In-memory implementations of the integration ports for tests."""
 
 import hashlib
+import re
 import uuid
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
+from pydantic import BaseModel
+
 from app.integrations.ports import (
     CaptchaResult,
     ChatMessage,
-    Completion,
     EmailMessage,
     EmbeddingKind,
+    Generated,
     ObjectPreview,
     Place,
     PresignedUpload,
     TokenUsage,
 )
+from app.modules.ai.models import EMBEDDING_DIMENSIONS
 from app.modules.bookings.events import BookingEvent
 
 
@@ -94,38 +98,61 @@ class FakeGeocoder:
 @dataclass
 class FakeLLM:
     reply: str = "fake reply"
-    model: str = "fake-model"
+    # What `generate` returns, as the dict the schema is built from.
+    data: dict[str, Any] = field(default_factory=dict)
+    error: Exception | None = None
     calls: list[Sequence[ChatMessage]] = field(default_factory=list)
+    systems: list[str] = field(default_factory=list)
 
-    async def complete(
-        self, messages: Sequence[ChatMessage], *, system: str, max_tokens: int
-    ) -> Completion:
-        self.calls.append(messages)
-        return Completion(
-            text=self.reply,
-            model=self.model,
-            usage=TokenUsage(input_tokens=len(messages), output_tokens=len(self.reply.split())),
-        )
+    @property
+    def model(self) -> str:
+        return "fake-model"
+
+    async def generate[T: BaseModel](
+        self, messages: Sequence[ChatMessage], *, system: str, schema: type[T], max_tokens: int
+    ) -> Generated[T]:
+        self._record(messages, system)
+        if self.error:
+            raise self.error
+        return Generated(schema.model_validate(self.data), TokenUsage(10, 5))
 
     async def stream(
         self, messages: Sequence[ChatMessage], *, system: str, max_tokens: int
-    ) -> AsyncIterator[str]:
-        self.calls.append(messages)
+    ) -> AsyncIterator[str | TokenUsage]:
+        self._record(messages, system)
         for word in self.reply.split():
             yield word + " "
+        if self.error:
+            raise self.error
+        yield TokenUsage(10, 5)
+
+    def _record(self, messages: Sequence[ChatMessage], system: str) -> None:
+        self.calls.append(messages)
+        self.systems.append(system)
 
 
 @dataclass
 class FakeEmbeddings:
-    size: int = 8
+    """Bag of words: texts that share words are close, so searches have predictable results."""
+
+    size: int = EMBEDDING_DIMENSIONS
+    texts: list[str] = field(default_factory=list)
 
     @property
-    def dimensions(self) -> int:
-        return self.size
+    def model(self) -> str:
+        return "fake-embeddings"
 
     async def embed(self, texts: Sequence[str], *, kind: EmbeddingKind) -> list[list[float]]:
-        # Deterministic: the same text always maps to the same vector.
-        return [[float((hash(text) >> i) & 1) for i in range(self.size)] for text in texts]
+        self.texts += texts
+        return [self._vector(text) for text in texts]
+
+    def _vector(self, text: str) -> list[float]:
+        vector = [0.0] * self.size
+        vector[0] = 0.01  # cosine distance is undefined for a zero vector
+        for word in re.findall(r"\w+", text.lower()):
+            # hash() of a str changes between runs.
+            vector[int(hashlib.sha256(word.encode()).hexdigest(), 16) % self.size] += 1.0
+        return vector
 
 
 @dataclass

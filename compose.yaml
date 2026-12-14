@@ -20,6 +20,11 @@ x-backend: &backend
     SMTP_HOST: mailpit
     SMTP_PORT: 1025
     S3_ENDPOINT_URL: http://rustfs:9000
+    OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+    # Three times faster than one thread per core on an M4 Pro: the slow cores hold up the rest.
+    OLLAMA_THREADS: ${OLLAMA_THREADS:-6}
+    LLM_PROVIDER: ${LLM_PROVIDER:-disabled}
+    EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-false}
     # Presigned URLs are opened by the browser, which can't resolve `rustfs`.
     S3_PUBLIC_ENDPOINT_URL: http://localhost:${S3_PORT:-19000}
     # Bytecode outside the bind mount: host tests and container reloads writing the same
@@ -62,12 +67,13 @@ services:
 
   worker:
     <<: *backend
+    # Four processes, not one per CPU core: each takes about 120 MB that the AI model needs.
     # watchfiles restarts the worker on code changes, like uvicorn --reload does for the API.
     command:
       - watchfiles
       - --filter
       - python
-      - celery -A app.worker.celery_app:celery_app worker -Q default,emails,ai --loglevel INFO
+      - celery -A app.worker.celery_app:celery_app worker -Q default,emails,ai --concurrency 4 --loglevel INFO
       - app
     depends_on:
       migrate:
@@ -221,6 +227,29 @@ services:
     entrypoint: ["/bin/sh", "/init.sh"]
     restart: "no"
 
+  # Local models: no keys, no cost, and prompts never leave the machine. CPU only in Docker on
+  # macOS; a native Ollama is faster: set OLLAMA_URL=http://host.docker.internal:11434.
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.40.22
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NUM_PARALLEL: 1
+      # One for text, one for embeddings; a third would push the others out of memory.
+      OLLAMA_MAX_LOADED_MODELS: 2
+      # Old prompts would be kept in up to 8 GB of memory, all that Docker has here.
+      LLAMA_ARG_CACHE_RAM: 0
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-21434}:11434"
+    volumes:
+      - ollamadata:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   mailpit:
     image: axllent/mailpit:v1.34.1
     ports:
@@ -233,3 +262,4 @@ volumes:
   redisdata:
   rabbitmqdata:
   rustfsdata:
+  ollamadata:

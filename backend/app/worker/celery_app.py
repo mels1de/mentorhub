@@ -13,6 +13,7 @@ QUEUES = ("default", "emails", "ai")
 # Modules whose tasks the worker registers; feature modules add their `tasks` here.
 TASK_MODULES = [
     "app.worker.system",
+    "app.modules.ai.tasks",
     "app.modules.auth.tasks",
     "app.modules.bookings.tasks",
     "app.modules.leads.tasks",
@@ -34,6 +35,7 @@ BEAT_SCHEDULE["outbox_relay"] = {
     "schedule": OUTBOX_EVERY_SECONDS,
     "options": {"expires": OUTBOX_EVERY_SECONDS - 1},
 }
+BEAT_SCHEDULE["ai_reindex"] = {"task": "ai.reindex", "schedule": 3600}
 BEAT_SCHEDULE["outbox_purge"] = {"task": "outbox.purge", "schedule": 3600}
 BEAT_SCHEDULE["leads_followups"] = {
     "task": "leads.stage_followups",

@@ -39,6 +39,7 @@ from app.modules.mentors.schemas import (
 from app.modules.skills.models import Skill
 from app.modules.skills.service import SkillService, SkillServiceDep
 from app.modules.users.models import User
+from app.outbox import relay as outbox
 
 UPLOAD_URL_TTL = timedelta(minutes=5)
 AVATAR_URL_TTL = timedelta(hours=1)
@@ -75,6 +76,15 @@ class MentorService:
             return Page.create(cards, total, params)
 
         return await self.cache.get_or_load(CATALOG_CACHE, params, _CATALOG_PAGE, load)
+
+    async def cards(self, mentor_ids: Collection[uuid.UUID]) -> dict[uuid.UUID, MentorCard]:
+        """Catalog cards of the published ones among these mentors."""
+        cards = {}
+        for profile in await self.repo.list_published(mentor_ids):
+            card = MentorCard.model_validate(profile)
+            card.avatar_url = await self.avatar_url(profile)
+            cards[profile.id] = card
+        return cards
 
     async def map_points(self, filters: MentorFilters) -> MapPoints:
         async def load() -> MapPoints:
@@ -129,12 +139,16 @@ class MentorService:
         }
 
         if profile is None:
-            profile = MentorProfile(user_id=user.id, is_published=False, skills=skills, **fields)
+            profile = MentorProfile(
+                id=uuid.uuid7(), user_id=user.id, is_published=False, skills=skills, **fields
+            )
             self.repo.add(profile)
         else:
             for field, value in fields.items():
                 setattr(profile, field, value)
             profile.skills = skills
+        # The AI index follows the profile; the relay picks this up within seconds.
+        outbox.add(self.session, "mentor_saved", {"mentor_id": str(profile.id)})
         try:
             await self.session.commit()
         except IntegrityError as exc:

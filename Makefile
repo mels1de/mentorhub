@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up up-full down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
+.PHONY: help up up-full ai-up ai-index ai-eval down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
 	fe-dev fe-test fe-lint gen-api
 
 COMPOSE := docker compose
@@ -14,8 +14,21 @@ up: ## Start the stack (API on http://localhost:18000)
 up-full: ## Everything in containers incl. nginx frontend on http://localhost:18080
 	$(COMPOSE) --profile web up -d --build
 
+ai-up: ## Start the stack with local AI models (first run downloads about 4 GB)
+	$(COMPOSE) --profile ai up -d --wait ollama
+	$(COMPOSE) exec ollama ollama pull embeddinggemma
+	$(COMPOSE) exec ollama ollama pull qwen3.5:4b
+	LLM_PROVIDER=$${LLM_PROVIDER:-ollama} EMBEDDINGS_ENABLED=true $(COMPOSE) --profile ai up -d --build --wait backend worker beat
+	$(MAKE) ai-index
+
+ai-index: ## Embed new and changed help articles and mentor profiles now
+	$(COMPOSE) exec worker celery -A app.worker.celery_app call ai.reindex
+
+ai-eval: ## Measure the AI search on the indexed demo data (needs ai-up)
+	cd backend && uv run python -m evals.retrieval
+
 down: ## Stop the stack, keep data volumes
-	$(COMPOSE) --profile web down
+	$(COMPOSE) --profile web --profile ai down
 
 build: ## Rebuild backend images
 	$(COMPOSE) build migrate

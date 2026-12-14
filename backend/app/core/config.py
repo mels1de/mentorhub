@@ -16,6 +16,7 @@ MIN_SECRET_KEY_LENGTH = 32
 type Environment = Literal["local", "test", "production"]
 type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 type LogFormat = Literal["console", "json"]
+type LLMProvider = Literal["disabled", "ollama", "anthropic"]
 type CaptchaProvider = Literal["disabled", "recaptcha", "turnstile"]
 
 # Published by Cloudflare: they accept any visitor, so they are for development only.
@@ -101,6 +102,19 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # `make ai-up` turns both on; off by default, so the app runs without any model.
+    llm_provider: LLMProvider = "disabled"
+    embeddings_enabled: bool = False
+    ollama_url: str = "http://localhost:21434"
+    ollama_model: str = "qwen3.5:4b"
+    embedding_model: str = "embeddinggemma"
+    # None: one per core. Fewer can be much faster (docs/DEVELOPMENT.md, "AI features").
+    ollama_threads: int | None = Field(default=None, ge=1)
+    anthropic_api_key: SecretStr = SecretStr("")
+    anthropic_model: str = "claude-haiku-5-5"
+    # Answers a user may ask for per day, over all AI features.
+    ai_daily_limit: int = Field(default=50, ge=1)
+
     # Photon server; the public one is for light use, production should host its own.
     geocoder_url: str = "https://photon.komoot.io"
 
@@ -123,6 +137,13 @@ class Settings(BaseSettings):
     refresh_token_ttl_days: int = Field(default=7, ge=1, le=30)
     # Browsers treat http://localhost as a secure context, so Secure cookies work locally too.
     cookie_secure: bool = True
+
+    @model_validator(mode="after")
+    def _require_llm_key(self) -> Self:
+        if self.llm_provider == "anthropic" and not self.anthropic_api_key.get_secret_value():
+            msg = "LLM_PROVIDER=anthropic needs ANTHROPIC_API_KEY"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _require_captcha_keys(self) -> Self:

@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Literal, Protocol
 
+from pydantic import BaseModel
+
 # --- object storage (S3 / RustFS / R2) -------------------------------------------------
 
 
@@ -114,20 +116,26 @@ class TokenUsage:
 
 
 @dataclass(frozen=True)
-class Completion:
-    text: str
-    model: str
+class Generated[T]:
+    value: T
     usage: TokenUsage
 
 
 class LLMClient(Protocol):
-    async def complete(
-        self, messages: Sequence[ChatMessage], *, system: str, max_tokens: int
-    ) -> Completion: ...
+    @property
+    def model(self) -> str: ...
+
+    async def generate[T: BaseModel](
+        self, messages: Sequence[ChatMessage], *, system: str, schema: type[T], max_tokens: int
+    ) -> Generated[T]:
+        """One answer that matches `schema`; IntegrationError if the model can't produce it."""
+        ...
 
     def stream(
         self, messages: Sequence[ChatMessage], *, system: str, max_tokens: int
-    ) -> AsyncIterator[str]: ...
+    ) -> AsyncIterator[str | TokenUsage]:
+        """Pieces of text as they are written, then the usage as the last item."""
+        ...
 
 
 # Retrieval models embed documents and search queries differently.
@@ -136,6 +144,6 @@ type EmbeddingKind = Literal["document", "query"]
 
 class EmbeddingClient(Protocol):
     @property
-    def dimensions(self) -> int: ...
+    def model(self) -> str: ...
 
     async def embed(self, texts: Sequence[str], *, kind: EmbeddingKind) -> list[list[float]]: ...

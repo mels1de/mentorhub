@@ -45,6 +45,13 @@ const welcome = computed(() => route.query.welcome === '1')
       Browse mentors →
     </RouterLink>
     <RouterLink
+      v-if="auth.hasRole('mentee')"
+      :to="{ name: 'ai-match' }"
+      class="ml-6 inline-block text-indigo-700 hover:underline"
+    >
+      Describe your goal to AI →
+    </RouterLink>
+    <RouterLink
       v-if="auth.hasRole('admin')"
       :to="{ name: 'admin-users' }"
       class="inline-block text-indigo-700 hover:underline"

@@ -127,7 +127,6 @@ Use them as the starting point; `uv add` / `npm install` will pick the latest co
 - **Maps**: MapLibre GL 6 + OpenFreeMap tiles (no key), Photon for geocoding. Photon answers
   403 to httpx's default User-Agent; MapLibre needs `setWorkerUrl` with Vite (ADR-0027).
 - **DocuSign**: free developer sandbox; webhooks via Connect with HMAC verification.
-- **LLMs**: provider behind an `LLMClient` port. Anthropic models e.g.
-  `claude-haiku-5-5` (cheap), `claude-sonnet-5-5`; embeddings from OpenAI
-  (`text-embedding-3-small`, 1536 dims) or local Ollama (`nomic-embed-text`, 768 dims).
+- **LLMs**: provider behind an `LLMClient` port: Ollama (`qwen3.5:4b`) or Claude
+  (`claude-haiku-5-5`); embeddings from local `embeddinggemma`, 768 dims (ADR-0028).
   Anthropic has no embeddings API.

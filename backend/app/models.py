@@ -1,6 +1,7 @@
 # Every feature module's models must be imported here, otherwise Alembic autogenerate
 # does not see their tables and proposes to drop them.
 from app.db.base import Base
+from app.modules.ai.models import KnowledgeChunk, MentorEmbedding
 from app.modules.availability.models import AvailabilityOverride, AvailabilityRule
 from app.modules.bookings.models import Booking
 from app.modules.leads.models import Lead
@@ -16,7 +17,9 @@ __all__ = [
     "AvailabilityRule",
     "Base",
     "Booking",
+    "KnowledgeChunk",
     "Lead",
+    "MentorEmbedding",
     "MentorProfile",
     "Notification",
     "OutboxEvent",
