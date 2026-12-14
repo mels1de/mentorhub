@@ -66,4 +66,17 @@ describe('LocationBar', () => {
     expect(wrapper.get('[role=alert]').text()).toContain('Search for your city instead')
     expect(wrapper.emitted('change')).toBeUndefined()
   })
+
+  it('opens and closes the map', async () => {
+    const wrapper = mountBar()
+    const toggle = wrapper.get('[data-testid=toggle-map]')
+    expect(toggle.text()).toBe('Show on map')
+    await toggle.trigger('click')
+
+    await wrapper.setProps({ filters: parseQuery({ view: 'map' }) })
+    expect(toggle.text()).toBe('Hide map')
+    await toggle.trigger('click')
+
+    expect(wrapper.emitted('change')).toEqual([[{ view: 'map' }], [{ view: 'list' }]])
+  })
 })
