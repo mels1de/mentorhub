@@ -48,6 +48,13 @@ const onPlace = (place: Place) => goTo(place.lat, place.lng, place.city)
     <div class="flex flex-wrap items-end gap-2">
       <PlaceSearch label="Near" class="w-full sm:w-80" @select="onPlace" />
       <BaseButton variant="secondary" :loading="locating" @click="nearMe">Near me</BaseButton>
+      <BaseButton
+        variant="secondary"
+        data-testid="toggle-map"
+        @click="emit('change', { view: filters.view === 'map' ? 'list' : 'map' })"
+      >
+        {{ filters.view === 'map' ? 'Hide map' : 'Show on map' }}
+      </BaseButton>
     </div>
     <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
     <p v-if="filters.near" class="flex flex-wrap items-center gap-2 text-sm" data-testid="near">
