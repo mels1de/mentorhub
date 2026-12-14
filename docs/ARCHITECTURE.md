@@ -24,7 +24,7 @@ flowchart LR
   worker --> smtp[SMTP<br/>Mailpit / provider]
   worker --> llm[LLM APIs<br/>Anthropic · OpenAI · Ollama]
   api --> llm
-  api --> ext[Google Maps · reCAPTCHA · DocuSign]
+  api --> ext[Photon (geocoding) · reCAPTCHA · DocuSign]
   prom[Prometheus] -->|scrape /metrics| api
   graf[Grafana] --> prom
 ```

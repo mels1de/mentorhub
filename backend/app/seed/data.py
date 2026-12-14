@@ -83,6 +83,28 @@ TIMEZONES = [
     "Asia/Kolkata",
 ]
 
+# (city, country, latitude, longitude)
+CITIES: dict[str, list[tuple[str, str, float, float]]] = {
+    "Europe/Kyiv": [
+        ("Kyiv", "Ukraine", 50.45, 30.52),
+        ("Lviv", "Ukraine", 49.84, 24.03),
+        ("Kharkiv", "Ukraine", 49.99, 36.23),
+    ],
+    "Europe/Warsaw": [
+        ("Warsaw", "Poland", 52.23, 21.01),
+        ("Kraków", "Poland", 50.06, 19.94),
+        ("Wrocław", "Poland", 51.11, 17.03),
+    ],
+    "Europe/Berlin": [("Berlin", "Germany", 52.52, 13.40), ("Munich", "Germany", 48.14, 11.58)],
+    "Europe/London": [
+        ("London", "United Kingdom", 51.51, -0.13),
+        ("Manchester", "United Kingdom", 53.48, -2.24),
+    ],
+    "America/New_York": [("New York", "United States", 40.75, -73.98)],
+    "America/Toronto": [("Toronto", "Canada", 43.70, -79.40)],
+    "Asia/Kolkata": [("Bengaluru", "India", 12.97, 77.59)],
+}
+
 # Weekly patterns as (weekdays, start, end), 0 = Monday.
 SCHEDULES: list[list[tuple[tuple[int, ...], str, str]]] = [
     [((0, 1, 2, 3, 4), "18:00", "21:00")],

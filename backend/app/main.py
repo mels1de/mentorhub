@@ -15,11 +15,13 @@ from app.core.problem_details import register_exception_handlers
 from app.db.redis import create_redis
 from app.db.session import create_engine, create_session_factory
 from app.integrations.captcha.siteverify import create_captcha_verifier
+from app.integrations.geo.photon import PhotonGeocoder
 from app.integrations.storage.s3 import S3ObjectStorage
 from app.modules.auth import router as auth_router
 from app.modules.availability import router as availability_router
 from app.modules.bookings import router as bookings_router
 from app.modules.captcha import router as captcha_router
+from app.modules.geo import router as geo_router
 from app.modules.leads import router as leads_router
 from app.modules.mentors import router as mentors_router
 from app.modules.notifications import router as notifications_router
@@ -42,6 +44,7 @@ def make_lifespan(settings: Settings) -> Callable[[FastAPI], AbstractAsyncContex
         app.state.session_factory = create_session_factory(engine)
         app.state.redis = create_redis(settings)
         app.state.http = httpx.AsyncClient(timeout=EXTERNAL_HTTP_TIMEOUT)
+        app.state.geocoder = PhotonGeocoder(app.state.http, settings.geocoder_url)
         app.state.captcha = create_captcha_verifier(settings, app.state.http)
         logger.info("startup", app=app.title)
         try:
@@ -74,6 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reviews_router.router, prefix=API_PREFIX)
     app.include_router(notifications_router.router, prefix=API_PREFIX)
     app.include_router(realtime_router.router, prefix=API_PREFIX)
+    app.include_router(geo_router.router, prefix=API_PREFIX)
     app.include_router(captcha_router.router, prefix=API_PREFIX)
     app.include_router(leads_router.router, prefix=API_PREFIX)
     app.include_router(leads_router.admin_router, prefix=API_PREFIX)

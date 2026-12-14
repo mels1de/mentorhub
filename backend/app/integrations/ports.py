@@ -88,15 +88,14 @@ class GeoPoint:
 
 @dataclass(frozen=True)
 class Place:
-    place_id: str
+    label: str
     point: GeoPoint
-    formatted_address: str
-    city: str | None = None
+    city: str
     country: str | None = None
 
 
 class Geocoder(Protocol):
-    async def resolve_place(self, place_id: str) -> Place | None: ...
+    async def search(self, query: str, *, limit: int) -> list[Place]: ...
 
 
 # --- LLM & embeddings ----------------------------------------------------------------

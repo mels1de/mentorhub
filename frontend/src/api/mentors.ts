@@ -16,6 +16,12 @@ export type ReviewPage = Schemas['CursorPage_ReviewRead_']
 export type MentorSearch = NonNullable<
   operations['search_mentors_api_v1_mentors_get']['parameters']['query']
 >
+export type MentorFilters = NonNullable<
+  operations['mentors_on_map_api_v1_mentors_map_get']['parameters']['query']
+>
+export type MapPoint = Schemas['MapPoint']
+export type MapPoints = Schemas['MapPoints']
+export type MentorLocation = Schemas['MentorLocation']
 export type MentorProfileWrite = Schemas['MentorProfileWrite']
 export type ImageType = Schemas['ImageType']
 type AvatarUpload = Schemas['AvatarUpload']
@@ -55,6 +61,14 @@ export async function searchMentors(
   // FastAPI reads lists as repeated keys (skill_ids=a&skill_ids=b), not skill_ids[]=a.
   const config = { params, signal, paramsSerializer: { indexes: null } }
   return (await http.get<MentorPage>('/mentors', config)).data
+}
+
+export async function fetchMapPoints(
+  params: MentorFilters,
+  signal?: AbortSignal,
+): Promise<MapPoints> {
+  const config = { params, signal, paramsSerializer: { indexes: null } }
+  return (await http.get<MapPoints>('/mentors/map', config)).data
 }
 
 export async function fetchMentor(id: string): Promise<Mentor> {

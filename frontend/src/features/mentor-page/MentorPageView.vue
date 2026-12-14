@@ -59,6 +59,11 @@ const notFound = computed(() => mentor.error.value && toProblem(mentor.error.val
             <span class="text-sm text-slate-500"
               >{{ mentor.data.value.years_of_experience }} years of experience</span
             >
+            <span class="text-sm text-slate-500">{{
+              mentor.data.value.city
+                ? [mentor.data.value.city, mentor.data.value.country].filter(Boolean).join(', ')
+                : 'Online'
+            }}</span>
           </div>
         </div>
       </header>

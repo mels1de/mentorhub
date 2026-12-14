@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { PAGE_SIZE, parseQuery, toApiParams, toQuery } from '../catalogQuery'
+import { PAGE_SIZE, parseQuery, toApiParams, toMapParams, toQuery } from '../catalogQuery'
 
 describe('catalog URL state', () => {
   it('reads an empty URL as defaults', () => {
@@ -13,6 +13,11 @@ describe('catalog URL state', () => {
       minRating: '',
       sort: '',
       page: 1,
+      view: 'list',
+      near: null,
+      place: '',
+      radius: '50',
+      bbox: null,
     })
   })
 
@@ -67,5 +72,44 @@ describe('catalog URL state', () => {
       skills_mode: 'any',
       min_rating: '4.5',
     })
+  })
+
+  it('round-trips a point, its name and a radius', () => {
+    const query = { view: 'map', near: '50.45,30.52', place: 'Kyiv', radius: '25' }
+
+    expect(toQuery(parseQuery(query))).toEqual(query)
+    expect(toApiParams(parseQuery(query))).toEqual({
+      page: 1,
+      size: 12,
+      lat: 50.45,
+      lng: 30.52,
+      radius_km: 25,
+      sort: 'distance',
+    })
+  })
+
+  it('sends the area to both the list and the map, but no paging to the map', () => {
+    const filters = parseQuery({ bbox: '30,50,31,51', page: '2' })
+
+    expect(toApiParams(filters)).toEqual({ page: 2, size: 12, bbox: '30,50,31,51' })
+    expect(toMapParams(filters)).toEqual({ bbox: '30,50,31,51' })
+  })
+
+  it.each<Record<string, string>>([
+    { near: '91,0' },
+    { near: '50' },
+    { near: ',' },
+    { near: 'a,b' },
+    { bbox: '1,2,3' },
+    { bbox: '0,50,10,40' },
+    { bbox: '-200,0,10,10' },
+    { sort: 'distance' },
+    { radius: '7' },
+  ])('drops an invalid location from the URL: %o', (query) => {
+    expect(toQuery(parseQuery(query))).toEqual({})
+  })
+
+  it('never keeps an exact position', () => {
+    expect(parseQuery({ near: '50.450123,30.523456' }).near).toEqual({ lat: 50.45, lng: 30.52 })
   })
 })

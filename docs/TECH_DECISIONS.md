@@ -124,8 +124,8 @@ Use them as the starting point; `uv add` / `npm install` will pick the latest co
 - **reCAPTCHA v3** keys are now managed in a Google Cloud project; verify score + expected
   `action`. Keep it behind a `CaptchaVerifier` port (Cloudflare Turnstile = drop-in).
   There are no test keys for v3; Turnstile has published ones that work on localhost (ADR-0026).
-- **Google Maps**: Places Autocomplete on the frontend, Geocoding on the backend; needs a
-  billing-enabled Google Cloud project — restrict keys by HTTP referrer / API.
+- **Maps**: MapLibre GL 6 + OpenFreeMap tiles (no key), Photon for geocoding. Photon answers
+  403 to httpx's default User-Agent; MapLibre needs `setWorkerUrl` with Vite (ADR-0027).
 - **DocuSign**: free developer sandbox; webhooks via Connect with HMAC verification.
 - **LLMs**: provider behind an `LLMClient` port. Anthropic models e.g.
   `claude-haiku-5-5` (cheap), `claude-sonnet-5-5`; embeddings from OpenAI

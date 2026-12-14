@@ -28,7 +28,11 @@ from app.modules.mentors.models import MentorProfile
 from app.modules.mentors.repository import MentorRepository
 from app.modules.mentors.schemas import (
     MAX_AVATAR_BYTES,
+    MAX_MAP_POINTS,
+    MapPoint,
+    MapPoints,
     MentorCard,
+    MentorFilters,
     MentorProfileWrite,
     MentorSearchParams,
 )
@@ -41,6 +45,7 @@ AVATAR_URL_TTL = timedelta(hours=1)
 # Cached pages hold presigned avatar URLs: the cache TTL must stay well below AVATAR_URL_TTL.
 CATALOG_CACHE = "mentor-catalog"
 _CATALOG_PAGE = TypeAdapter(Page[MentorCard])
+_MAP_POINTS = TypeAdapter(MapPoints)
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -70,6 +75,18 @@ class MentorService:
             return Page.create(cards, total, params)
 
         return await self.cache.get_or_load(CATALOG_CACHE, params, _CATALOG_PAGE, load)
+
+    async def map_points(self, filters: MentorFilters) -> MapPoints:
+        async def load() -> MapPoints:
+            # One extra row tells whether anything was left out.
+            rows = await self.repo.map_points(filters, limit=MAX_MAP_POINTS + 1)
+            return MapPoints(
+                points=[MapPoint.model_validate(row) for row in rows[:MAX_MAP_POINTS]],
+                truncated=len(rows) > MAX_MAP_POINTS,
+            )
+
+        # The prefix keeps map answers apart from list pages with the same filters.
+        return await self.cache.get_or_load(CATALOG_CACHE, ("map", filters), _MAP_POINTS, load)
 
     async def get_published(self, mentor_id: uuid.UUID) -> MentorProfile:
         profile = await self.repo.get_published(mentor_id)
@@ -102,7 +119,14 @@ class MentorService:
         profile = await self.repo.get_by_user(user.id, for_update=True)
         current = {skill.id for skill in profile.skills} if profile else set()
         skills = await self._resolve_skills(data.skill_ids, current)
-        fields = data.model_dump(exclude={"skill_ids"})
+        fields = data.model_dump(exclude={"skill_ids", "location"})
+        place = data.location
+        fields |= {
+            "city": place.city if place else None,
+            "country": place.country if place else None,
+            "latitude": place.lat if place else None,
+            "longitude": place.lng if place else None,
+        }
 
         if profile is None:
             profile = MentorProfile(user_id=user.id, is_published=False, skills=skills, **fields)
