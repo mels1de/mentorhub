@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import type { MentorProfileWrite, OwnMentor } from '@/api/mentors'
 import { fieldErrors, toProblem } from '@/api/problem'
 import type { Skill } from '@/api/skills'
+import PlaceSearch from '@/components/geo/PlaceSearch.vue'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextArea from '@/components/ui/TextArea.vue'
@@ -38,6 +39,7 @@ const { handleSubmit, defineField, errors, isSubmitting, setErrors } = useForm({
     hourly_rate: props.profile?.hourly_rate ?? '',
     years_of_experience: props.profile ? String(props.profile.years_of_experience) : '',
     skill_ids: props.profile?.skills.map((skill) => skill.id) ?? [],
+    location: props.profile?.location ?? null,
   },
 })
 const [displayName] = defineField('display_name')
@@ -46,6 +48,7 @@ const [bio] = defineField('bio')
 const [hourlyRate] = defineField('hourly_rate')
 const [years] = defineField('years_of_experience')
 const [skillIds] = defineField('skill_ids')
+const [location] = defineField('location')
 
 const submit = handleSubmit(async (values) => {
   serverError.value = null
@@ -91,6 +94,26 @@ const submit = handleSubmit(async (values) => {
       />
     </div>
     <SkillPicker v-model="skillIds" :skills="options" :max="MAX_SKILLS" :error="errors.skill_ids" />
+    <div class="space-y-2">
+      <PlaceSearch
+        label="Where you are (optional)"
+        hint="Mentees see the city and a point rounded to about 1 km, never an address."
+        @select="({ city, country, lat, lng }) => (location = { city, country, lat, lng })"
+      />
+      <p class="text-sm" data-testid="location">
+        <template v-if="location">
+          <strong>{{ [location.city, location.country].filter(Boolean).join(', ') }}</strong>
+          <button
+            type="button"
+            class="ml-2 text-slate-600 hover:underline"
+            @click="location = null"
+          >
+            Remove
+          </button>
+        </template>
+        <template v-else>Online only: you won't appear on the map.</template>
+      </p>
+    </div>
     <BaseButton type="submit" :loading="isSubmitting">Save profile</BaseButton>
   </form>
 </template>

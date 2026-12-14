@@ -32,6 +32,10 @@ defineProps<{ mentor: MentorCard }>()
         <span class="text-sm text-slate-500"
           >{{ mentor.years_of_experience }} years of experience</span
         >
+        <span class="text-sm text-slate-500" data-testid="where">
+          {{ mentor.city ? [mentor.city, mentor.country].filter(Boolean).join(', ') : 'Online' }}
+          <template v-if="mentor.distance_km != null"> · {{ mentor.distance_km }} km away</template>
+        </span>
       </div>
       <ul class="flex flex-wrap gap-1.5 pt-1">
         <li

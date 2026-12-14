@@ -133,6 +133,7 @@ describe('MentorProfileView', () => {
     await settle()
 
     expect(mentors.saveOwnMentor.mock.calls[0]![0]).toEqual({
+      location: null,
       display_name: 'Olena K.',
       headline: 'Python engineer',
       bio: 'Hello',

@@ -1,17 +1,29 @@
 <script setup lang="ts">
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { searchMentors } from '@/api/mentors'
+import { fetchMapPoints, searchMentors } from '@/api/mentors'
 import { toProblem } from '@/api/problem'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useAllSkills } from '@/features/mentor/useOwnMentor'
 
 import CatalogFiltersPanel from './CatalogFiltersPanel.vue'
-import { SORTS, parseQuery, toApiParams, toQuery, type CatalogFilters } from './catalogQuery'
+import {
+  SORTS,
+  parseQuery,
+  toApiParams,
+  toMapParams,
+  toQuery,
+  type CatalogFilters,
+} from './catalogQuery'
+import LocationBar from './LocationBar.vue'
+import { circleBounds, pointsBounds } from './mapData'
 import MentorCardItem from './MentorCardItem.vue'
+
+// The map library is several times larger than the rest of the app: load it only when used.
+const MentorMap = defineAsyncComponent(() => import('./MentorMap.vue'))
 
 const SEARCH_DELAY_MS = 300
 
@@ -28,6 +40,22 @@ const results = useQuery({
   queryFn: ({ signal }) => searchMentors(params.value, signal),
   // Keep the old page on screen while the next one loads, instead of flashing "Loading".
   placeholderData: keepPreviousData,
+})
+
+const showMap = computed(() => filters.value.view === 'map')
+const mapParams = computed(() => toMapParams(filters.value))
+const markers = useQuery({
+  queryKey: computed(() => ['mentors', 'map', mapParams.value]),
+  queryFn: ({ signal }) => fetchMapPoints(mapParams.value, signal),
+  enabled: showMap,
+  placeholderData: keepPreviousData,
+})
+const points = computed(() => markers.data.value?.points ?? [])
+/** Where the map should look: the chosen circle or area, otherwise every match. */
+const mapView = computed(() => {
+  const { near, radius, bbox } = filters.value
+  if (near) return circleBounds(near, Number(radius))
+  return bbox ?? pointsBounds(points.value)
 })
 
 function update(patch: Partial<CatalogFilters>): void {
@@ -55,9 +83,24 @@ watch(
 onBeforeUnmount(() => clearTimeout(timer))
 
 const sortOptions = computed(() =>
-  SORTS.filter((s) => s.value !== 'relevance' || filters.value.q.length >= 2),
+  SORTS.filter(
+    (s) =>
+      (s.value !== 'relevance' || filters.value.q.length >= 2) &&
+      (s.value !== 'distance' || filters.value.near !== null),
+  ),
 )
-const hasFilters = computed(() => Object.keys(toQuery({ ...filters.value, page: 1 })).length > 0)
+const hasFilters = computed(
+  () => Object.keys(toQuery({ ...filters.value, page: 1, view: 'list' })).length > 0,
+)
+const defaultSort = computed(() => {
+  if (filters.value.q.length >= 2) return 'Best match'
+  return filters.value.near ? 'Nearest' : 'Newest'
+})
+
+function clearFilters(): void {
+  const query: Record<string, string> = showMap.value ? { view: 'map' } : {}
+  void router.replace({ query }).then(() => (search.value = ''))
+}
 const page = computed(() => results.data.value)
 </script>
 
@@ -72,6 +115,7 @@ const page = computed(() => results.data.value)
         aria-label="Search mentors"
         class="block w-full rounded-lg border border-slate-300 bg-white px-4 py-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
       />
+      <LocationBar :filters="filters" @change="update" />
     </header>
 
     <div class="grid gap-6 md:grid-cols-[16rem_1fr]">
@@ -85,11 +129,26 @@ const page = computed(() => results.data.value)
             >
           </p>
           <div class="flex items-center gap-3">
+            <div class="flex rounded-md ring-1 ring-slate-300" role="group" aria-label="View">
+              <button
+                v-for="view in ['list', 'map'] as const"
+                :key="view"
+                type="button"
+                :aria-pressed="filters.view === view"
+                :class="[
+                  'px-3 py-2 text-sm capitalize first:rounded-l-md last:rounded-r-md',
+                  filters.view === view ? 'bg-indigo-600 text-white' : 'bg-white hover:bg-slate-50',
+                ]"
+                @click="update({ view, page: filters.page })"
+              >
+                {{ view }}
+              </button>
+            </div>
             <button
               v-if="hasFilters"
               type="button"
               class="text-sm text-slate-600 hover:underline"
-              @click="router.replace({ query: {} }).then(() => (search = ''))"
+              @click="clearFilters"
             >
               Clear filters
             </button>
@@ -103,13 +162,24 @@ const page = computed(() => results.data.value)
                 })
               "
             >
-              <option value="">{{ filters.q.length >= 2 ? 'Best match' : 'Newest' }}</option>
+              <option value="">{{ defaultSort }}</option>
               <option v-for="s in sortOptions" :key="s.value" :value="s.value">
                 {{ s.label }}
               </option>
             </select>
           </div>
         </div>
+
+        <template v-if="showMap">
+          <MentorMap
+            :points="points"
+            :view="mapView"
+            @search-area="update({ bbox: $event, near: null, place: '', sort: '' })"
+          />
+          <p v-if="markers.data.value?.truncated" class="text-sm text-slate-600">
+            Too many mentors to show at once: zoom in and search this area to see the rest.
+          </p>
+        </template>
 
         <AlertMessage v-if="results.error.value">{{
           toProblem(results.error.value).detail
@@ -120,7 +190,7 @@ const page = computed(() => results.data.value)
           class="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-600"
           data-testid="empty"
         >
-          No mentors match these filters. Try fewer skills or a wider price range.
+          No mentors match these filters. Try fewer skills, a wider price range or a larger area.
         </div>
         <template v-else>
           <div :class="['space-y-3', results.isPlaceholderData.value && 'opacity-60']">

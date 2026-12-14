@@ -12,7 +12,9 @@ from app.modules.mentors.schemas import (
     AvatarConfirm,
     AvatarUpload,
     AvatarUploadRequest,
+    MapPoints,
     MentorCard,
+    MentorFilters,
     MentorProfileWrite,
     MentorRead,
     MentorSearchParams,
@@ -37,6 +39,14 @@ async def search_mentors(
 ) -> Page[MentorCard]:
     """Published mentors. Results may be up to a few minutes old after an admin change."""
     return await mentors.search(params)
+
+
+@router.get("/map")
+async def mentors_on_map(
+    filters: Annotated[MentorFilters, Query()], mentors: MentorServiceDep
+) -> MapPoints:
+    """Light markers for every match with a location; the same filters as the list."""
+    return await mentors.map_points(filters)
 
 
 @router.get("/me")

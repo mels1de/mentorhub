@@ -61,5 +61,7 @@ def configure_logging(settings: Settings) -> None:
         uvicorn_logger = logging.getLogger(name)
         uvicorn_logger.handlers.clear()
         uvicorn_logger.propagate = True
+    # It logs full URLs at INFO: search terms and other query parameters.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     # RequestIdMiddleware writes the access log (with request_id and duration).
     logging.getLogger("uvicorn.access").disabled = True

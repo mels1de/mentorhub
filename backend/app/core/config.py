@@ -101,6 +101,9 @@ class Settings(BaseSettings):
 
     rate_limit_enabled: bool = True
 
+    # Photon server; the public one is for light use, production should host its own.
+    geocoder_url: str = "https://photon.komoot.io"
+
     captcha_provider: CaptchaProvider = "disabled"
     captcha_site_key: str = ""
     captcha_secret_key: SecretStr = SecretStr("")

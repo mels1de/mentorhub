@@ -28,7 +28,7 @@ from app.modules.bookings.schemas import BookingCreate
 from app.modules.bookings.service import BookingService
 from app.modules.bookings.states import Action
 from app.modules.mentors.models import MentorProfile
-from app.modules.mentors.schemas import MentorProfileWrite
+from app.modules.mentors.schemas import MentorLocation, MentorProfileWrite
 from app.modules.mentors.service import CATALOG_CACHE, MentorService
 from app.modules.reviews.schemas import ReviewWrite
 from app.modules.reviews.service import ReviewService
@@ -149,6 +149,10 @@ class Seeder:
         headline, pool = data.TRACKS[track]
         chosen = self.rng.sample(pool, k=min(len(pool), self.rng.randint(2, 4)))
         years = self.rng.randint(2, 18)
+        schedule = self._schedule()
+        location = self._location(schedule.timezone)
+        if local_part == "mentor":  # the demo account always shows up in a search around Kyiv
+            location = MentorLocation(city="Kyiv", country="Ukraine", lat=50.47, lng=30.52)
         profile = await self.mentors.save(
             user,
             MentorProfileWrite(
@@ -158,6 +162,7 @@ class Seeder:
                 hourly_rate=Decimal(self.rng.randrange(20, 125, 5)),
                 years_of_experience=years,
                 skill_ids={skills[s.lower()].id for s in chosen},
+                location=location,
             ),
         )
         if photo:
@@ -165,7 +170,7 @@ class Seeder:
             await self.storage.put(key, initials_png(name, self.rng), content_type="image/png")
             profile.avatar_key = key
             await self.session.commit()
-        await self.availability.save_weekly(user, self._schedule())
+        await self.availability.save_weekly(user, schedule)
         if published:
             await self.mentors.publish(user)
         return Mentor(user, profile)
@@ -179,6 +184,17 @@ class Seeder:
         }
         parts = [data.BIO_OPENERS, data.BIO_MIDDLES, data.BIO_CLOSERS]
         return " ".join(self.rng.choice(p).format(**values) for p in parts)
+
+    def _location(self, timezone: str) -> MentorLocation | None:
+        if self.rng.random() < 0.2:
+            return None  # online only
+        city, country, lat, lng = self.rng.choice(data.CITIES[timezone])
+        return MentorLocation(
+            city=city,
+            country=country,
+            lat=lat + self.rng.uniform(-0.05, 0.05),
+            lng=lng + self.rng.uniform(-0.07, 0.07),
+        )
 
     def _schedule(self) -> WeeklyScheduleWrite:
         pattern = self.rng.choice(data.SCHEDULES)

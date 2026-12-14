@@ -83,10 +83,12 @@ class FakeCaptcha:
 
 @dataclass
 class FakeGeocoder:
-    places: dict[str, Place] = field(default_factory=dict)
+    places: list[Place] = field(default_factory=list)
+    queries: list[str] = field(default_factory=list)
 
-    async def resolve_place(self, place_id: str) -> Place | None:
-        return self.places.get(place_id)
+    async def search(self, query: str, *, limit: int) -> list[Place]:
+        self.queries.append(query)
+        return self.places[:limit]
 
 
 @dataclass

@@ -353,6 +353,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/mentors/map': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Mentors On Map
+     * @description Light markers for every match with a location; the same filters as the list.
+     */
+    get: operations['mentors_on_map_api_v1_mentors_map_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/mentors/me': {
     parameters: {
       query?: never
@@ -790,6 +810,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/geo/places': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Search Places
+     * @description Towns and districts by name. Goes through us, so the geocoder never sees the visitor.
+     */
+    get: operations['search_places_api_v1_geo_places_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/captcha/config': {
     parameters: {
       query?: never
@@ -1163,6 +1203,40 @@ export interface components {
     }
     LoginResponse:
       components['schemas']['TokenResponse'] | components['schemas']['OtpChallengeResponse']
+    /** MapPoint */
+    MapPoint: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Display Name */
+      display_name: string
+      /** Headline */
+      headline: string
+      /** Hourly Rate */
+      hourly_rate: string
+      /** Rating Avg */
+      rating_avg: string | null
+      /** Reviews Count */
+      reviews_count: number
+      /** City */
+      city: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+    }
+    /** MapPoints */
+    MapPoints: {
+      /** Points */
+      points: components['schemas']['MapPoint'][]
+      /**
+       * Truncated
+       * @description More than 1000 match; best rated shown.
+       */
+      truncated: boolean
+    }
     /** MarkedRead */
     MarkedRead: {
       /** Marked */
@@ -1210,11 +1284,34 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /** City */
+      city?: string | null
+      /** Country */
+      country?: string | null
+      /**
+       * Distance Km
+       * @description From lat/lng of the search.
+       */
+      distance_km?: number | null
       /**
        * Avatar Url
        * @description Presigned, valid for a limited time.
        */
       avatar_url?: string | null
+    }
+    /**
+     * MentorLocation
+     * @description An area. Coordinates are rounded on input; the exact ones are never stored.
+     */
+    MentorLocation: {
+      /** City */
+      city: string
+      /** Country */
+      country?: string | null
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
     }
     /** MentorProfileWrite */
     MentorProfileWrite: {
@@ -1233,6 +1330,8 @@ export interface components {
       years_of_experience: number
       /** Skill Ids */
       skill_ids: string[]
+      /** @description null: online only. */
+      location?: components['schemas']['MentorLocation'] | null
     }
     /** MentorRead */
     MentorRead: {
@@ -1263,6 +1362,15 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /** City */
+      city?: string | null
+      /** Country */
+      country?: string | null
+      /**
+       * Distance Km
+       * @description From lat/lng of the search.
+       */
+      distance_km?: number | null
       /**
        * Avatar Url
        * @description Presigned, valid for a limited time.
@@ -1275,7 +1383,7 @@ export interface components {
      * MentorSort
      * @enum {string}
      */
-    MentorSort: 'relevance' | 'price_asc' | 'price_desc' | 'rating' | 'newest'
+    MentorSort: 'relevance' | 'price_asc' | 'price_desc' | 'rating' | 'newest' | 'distance'
     /** MentorSummary */
     MentorSummary: {
       /**
@@ -1397,6 +1505,15 @@ export interface components {
        * Format: date-time
        */
       created_at: string
+      /** City */
+      city?: string | null
+      /** Country */
+      country?: string | null
+      /**
+       * Distance Km
+       * @description From lat/lng of the search.
+       */
+      distance_km?: number | null
       /**
        * Avatar Url
        * @description Presigned, valid for a limited time.
@@ -1406,6 +1523,7 @@ export interface components {
       bio: string
       /** Is Published */
       is_published: boolean
+      location?: components['schemas']['MentorLocation'] | null
     }
     /** Page[LeadRead] */
     Page_LeadRead_: {
@@ -1496,6 +1614,19 @@ export interface components {
      * @enum {string}
      */
     Period: 'upcoming' | 'past'
+    /** PlaceRead */
+    PlaceRead: {
+      /** Label */
+      label: string
+      /** Lat */
+      lat: number
+      /** Lng */
+      lng: number
+      /** City */
+      city: string
+      /** Country */
+      country: string | null
+    }
     /** ReadyResponse */
     ReadyResponse: {
       status: components['schemas']['CheckStatus']
@@ -2470,10 +2601,6 @@ export interface operations {
   search_mentors_api_v1_mentors_get: {
     parameters: {
       query?: {
-        /** @description Page number, starting at 1. */
-        page?: number
-        /** @description Items per page. */
-        size?: number
         /** @description Name or headline; tolerates typos. */
         q?: string | null
         skill_ids?: string[]
@@ -2482,6 +2609,16 @@ export interface operations {
         min_price?: number | string | null
         max_price?: number | string | null
         min_rating?: number | string | null
+        /** @description Centre point, together with lng. */
+        lat?: number | null
+        lng?: number | null
+        radius_km?: number | null
+        /** @description Visible area: west,south,east,north. west > east crosses the 180° line. */
+        bbox?: string | null
+        /** @description Page number, starting at 1. */
+        page?: number
+        /** @description Items per page. */
+        size?: number
         /** @description Default: relevance with q, else newest. */
         sort?: components['schemas']['MentorSort'] | null
       }
@@ -2498,6 +2635,50 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Page_MentorCard_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  mentors_on_map_api_v1_mentors_map_get: {
+    parameters: {
+      query?: {
+        /** @description Name or headline; tolerates typos. */
+        q?: string | null
+        skill_ids?: string[]
+        /** @description Match any or all of skill_ids. */
+        skills_mode?: components['schemas']['SkillsMode']
+        min_price?: number | string | null
+        max_price?: number | string | null
+        min_rating?: number | string | null
+        /** @description Centre point, together with lng. */
+        lat?: number | null
+        lng?: number | null
+        radius_km?: number | null
+        /** @description Visible area: west,south,east,north. west > east crosses the 180° line. */
+        bbox?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MapPoints']
         }
       }
       /** @description Validation Error */
@@ -3392,6 +3573,38 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Ticket']
+        }
+      }
+    }
+  }
+  search_places_api_v1_geo_places_get: {
+    parameters: {
+      query: {
+        /** @description A town or district. */
+        q: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlaceRead'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
         }
       }
     }

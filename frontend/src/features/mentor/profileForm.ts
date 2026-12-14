@@ -11,6 +11,14 @@ const required = (max: number) =>
   z.string().trim().min(1, 'This field is required.').max(max, `At most ${max} characters.`)
 
 export const profileSchema = z.object({
+  location: z
+    .object({
+      city: z.string(),
+      country: z.string().nullish(),
+      lat: z.number(),
+      lng: z.number(),
+    })
+    .nullable(),
   display_name: required(80),
   headline: required(120),
   bio: required(4000),
