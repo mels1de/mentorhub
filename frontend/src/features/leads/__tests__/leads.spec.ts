@@ -100,6 +100,8 @@ describe('lead capture', () => {
           utm_source: 'linkedin',
           utm_medium: null,
           utm_campaign: 'winter',
+          topic: 'programming',
+          intent: 'ready',
           consent_at: '2026-12-10T10:00:00Z',
           followups_sent: 2,
           unsubscribed_at: null,

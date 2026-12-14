@@ -39,3 +39,6 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     followups_sent: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
     next_followup_at: Mapped[datetime | None]
     unsubscribed_at: Mapped[datetime | None]
+    # Set by the AI from the goal; null until then, or when AI is off.
+    topic: Mapped[str | None] = mapped_column(String(20))
+    intent: Mapped[str | None] = mapped_column(String(20))

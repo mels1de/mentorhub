@@ -130,6 +130,15 @@ booking).
 `422`. The action is not allowed at this time: confirming or cancelling after the start,
 completing before the end.
 
+## notes_not_found
+`404`. The mentor has written no notes for this session, or has not shared them yet.
+
+## notes_not_allowed
+`422`. Notes can be written only for a completed session.
+
+## notes_shared
+`409`. The summary is already shared: change the summary itself, not the notes.
+
 ## review_not_found
 `404`. No such review, or the booking has no review yet.
 

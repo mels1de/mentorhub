@@ -20,6 +20,7 @@ from app.modules.leads.schemas import CONSENT_VERSION, LeadCreate, LeadListParam
 from app.outbox import relay as outbox
 
 TOPIC = "lead_followup"
+SAVED_TOPIC = "lead_saved"
 
 
 def unsubscribe_token(lead_id: uuid.UUID, settings: Settings) -> str:
@@ -47,6 +48,8 @@ class LeadService:
                 setattr(lead, name, value)
             lead.consent_at, lead.consent_version = now, CONSENT_VERSION
             lead.unsubscribed_at = None  # a fresh consent overrides an old opt-out
+            lead.topic = lead.intent = None
+            outbox.add(self.session, SAVED_TOPIC, {"lead_id": str(lead.id)})
             await self.session.commit()
             return False
 
@@ -62,6 +65,7 @@ class LeadService:
         )
         self.repo.add(lead)
         outbox.add(self.session, TOPIC, {"lead_id": str(lead.id), "step": 0})
+        outbox.add(self.session, SAVED_TOPIC, {"lead_id": str(lead.id)})
         try:
             await self.session.commit()
         except IntegrityError:
@@ -84,7 +88,7 @@ class LeadService:
         return await self.repo.count_since(moment)
 
     async def page(self, params: LeadListParams) -> Page[LeadRead]:
-        items, total = await self.repo.page(params, params.q)
+        items, total = await self.repo.page(params, params.q, params.intent)
         return Page.create([LeadRead.model_validate(lead) for lead in items], total, params)
 
     def stream(self) -> AsyncIterator[Lead]:

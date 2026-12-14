@@ -47,6 +47,9 @@ const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { dateSt
         <p v-if="review.comment" class="mt-2 whitespace-pre-line text-slate-700">
           {{ review.comment }}
         </p>
+        <p v-else-if="review.comment_hidden" class="mt-2 text-sm text-slate-500">
+          The comment is hidden by moderation.
+        </p>
       </li>
     </ul>
     <BaseButton

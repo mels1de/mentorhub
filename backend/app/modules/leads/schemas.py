@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from app.core.pagination import PageParams
+from app.modules.leads.classification import Intent, Topic
 
 CONSENT_VERSION = "2026-12"
 
@@ -46,6 +47,8 @@ class LeadRead(BaseModel):
     utm_medium: str | None
     utm_campaign: str | None
     consent_at: datetime
+    topic: Topic | None = Field(description="What they want to learn, sorted by the AI.")
+    intent: Intent | None = Field(description="How close they are to booking, by the AI.")
     followups_sent: int
     unsubscribed_at: datetime | None
     created_at: datetime
@@ -55,3 +58,4 @@ class LeadListParams(PageParams):
     q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = Field(
         None, description="Part of the name or email."
     )
+    intent: Intent | None = None

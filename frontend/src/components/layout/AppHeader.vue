@@ -46,6 +46,7 @@ const personal = computed(() => [
         { name: 'admin-users', label: 'Users' },
         { name: 'admin-skills', label: 'Skills' },
         { name: 'admin-leads', label: 'Leads' },
+        { name: 'admin-reviews', label: 'Review comments' },
       ]
     : []),
 ])

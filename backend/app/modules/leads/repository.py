@@ -25,13 +25,17 @@ class LeadRepository:
     def add(self, lead: Lead) -> None:
         self.session.add(lead)
 
-    async def page(self, params: PageParams, q: str | None) -> tuple[list[Lead], int]:
+    async def page(
+        self, params: PageParams, q: str | None, intent: str | None
+    ) -> tuple[list[Lead], int]:
         stmt = select(Lead).order_by(Lead.created_at.desc(), Lead.id.desc())
         if q:
             pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
             stmt = stmt.where(
                 or_(Lead.name.ilike(pattern, escape="\\"), Lead.email.ilike(pattern, escape="\\"))
             )
+        if intent:
+            stmt = stmt.where(Lead.intent == intent)
         return await paginate_offset(self.session, stmt, params)
 
     async def stream_all(self) -> AsyncIterator[Lead]:

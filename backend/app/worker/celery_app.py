@@ -17,6 +17,8 @@ TASK_MODULES = [
     "app.modules.auth.tasks",
     "app.modules.bookings.tasks",
     "app.modules.leads.tasks",
+    "app.modules.reviews.tasks",
+    "app.modules.session_notes.tasks",
     "app.outbox.tasks",
 ]
 

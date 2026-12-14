@@ -9,6 +9,7 @@ import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 import { ACTION_LABELS, STATUS_STYLES, availableActions, type Viewer } from './actions'
+import NotesBox from './NotesBox.vue'
 import ReviewBox from './ReviewBox.vue'
 
 const props = defineProps<{ booking: Booking; viewer: Viewer }>()
@@ -118,6 +119,11 @@ const when = computed(
       </BaseButton>
     </div>
 
+    <NotesBox
+      v-if="booking.status === 'completed'"
+      :booking-id="booking.id"
+      :is-mentor="viewer === 'mentor'"
+    />
     <ReviewBox
       v-if="booking.status === 'completed'"
       :booking-id="booking.id"

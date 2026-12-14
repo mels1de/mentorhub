@@ -14,6 +14,7 @@ from app.modules.leads.models import Lead
 from app.modules.mentors.models import MentorProfile
 from app.modules.notifications.models import Notification
 from app.modules.reviews.models import Review
+from app.modules.session_notes.models import SessionNotes
 from app.modules.skills.models import Skill
 from app.modules.users.models import User
 from app.outbox.models import OutboxEvent
@@ -33,6 +34,7 @@ __all__ = [
     "Notification",
     "OutboxEvent",
     "Review",
+    "SessionNotes",
     "Skill",
     "User",
 ]

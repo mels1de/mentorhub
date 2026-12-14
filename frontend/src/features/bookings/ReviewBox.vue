@@ -106,6 +106,13 @@ const remove = useMutation({
       <p v-if="review.data.value.comment" class="whitespace-pre-line text-slate-700">
         {{ review.data.value.comment }}
       </p>
+      <p v-if="review.data.value.comment_hidden" class="text-slate-500">
+        {{
+          canWrite
+            ? 'This comment is hidden by moderation. Only you can see it.'
+            : 'The comment is hidden by moderation.'
+        }}
+      </p>
       <div v-if="editable" class="flex gap-3 pt-1">
         <button type="button" class="text-indigo-700 hover:underline" @click="startEdit">
           Edit
