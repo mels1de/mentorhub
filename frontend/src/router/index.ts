@@ -27,6 +27,13 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/assistant/:id?',
+      name: 'assistant',
+      component: () => import('@/features/ai/AssistantView.vue'),
+      props: true,
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/bookings',
       name: 'bookings',
       component: () => import('@/features/bookings/BookingsView.vue'),

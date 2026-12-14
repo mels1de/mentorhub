@@ -832,6 +832,67 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/ai/chat': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Ask Assistant
+     * @description Ask about MentorHub; the answer comes from the help articles and cites them.
+     *
+     *     Server-sent events: `delta` with pieces of text, then `done` with the saved turn or
+     *     `failed`. A failed or interrupted answer is not saved.
+     */
+    post: operations['ask_assistant_api_v1_ai_chat_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/ai/conversations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Conversations
+     * @description The caller's conversations with the assistant, the latest first.
+     */
+    get: operations['list_conversations_api_v1_ai_conversations_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/ai/conversations/{conversation_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Conversation */
+    get: operations['get_conversation_api_v1_ai_conversations__conversation_id__get']
+    put?: never
+    post?: never
+    /** Delete Conversation */
+    delete: operations['delete_conversation_api_v1_ai_conversations__conversation_id__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/geo/places': {
     parameters: {
       query?: never
@@ -953,6 +1014,40 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** AnswerDelta */
+    AnswerDelta: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'delta'
+      /** Text */
+      text: string
+    }
+    /** AnswerDone */
+    AnswerDone: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'done'
+      /**
+       * Conversation Id
+       * Format: uuid
+       */
+      conversation_id: string
+      turn: components['schemas']['TurnRead']
+    }
+    /** AnswerFailed */
+    AnswerFailed: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'failed'
+      /** Detail */
+      detail: string
+    }
     /** AvailabilityRead */
     AvailabilityRead: {
       /** Timezone */
@@ -1089,12 +1184,72 @@ export interface components {
     }
     /** @enum {string} */
     CaptchaProvider: 'disabled' | 'recaptcha' | 'turnstile'
+    /** ChatRequest */
+    ChatRequest: {
+      /**
+       * Question
+       * @example How do I cancel a session?
+       */
+      question: string
+      /**
+       * Conversation Id
+       * @description Omit to start a new one.
+       */
+      conversation_id?: string | null
+    }
     /** @enum {string} */
     CheckStatus: 'pass' | 'fail'
+    /** ConversationDetail */
+    ConversationDetail: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Title */
+      title: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+      /**
+       * Turns
+       * @description Oldest first, at most 50.
+       */
+      turns: components['schemas']['TurnRead'][]
+    }
+    /** ConversationRead */
+    ConversationRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Title */
+      title: string
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string
+    }
     /** CursorPage[BookingRead] */
     CursorPage_BookingRead_: {
       /** Items */
       items: components['schemas']['BookingRead'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
+    /** CursorPage[ConversationRead] */
+    CursorPage_ConversationRead_: {
+      /** Items */
+      items: components['schemas']['ConversationRead'][]
       /**
        * Next Cursor
        * @description Pass as `cursor` to get the next page.
@@ -1802,6 +1957,18 @@ export interface components {
      * @enum {string}
      */
     SkillsMode: 'any' | 'all'
+    /** Source */
+    Source: {
+      /**
+       * Number
+       * @description The [n] used in the answer.
+       */
+      number: number
+      /** Title */
+      title: string
+      /** Content */
+      content: string
+    }
     /** Ticket */
     Ticket: {
       /** Ticket */
@@ -1845,6 +2012,25 @@ export interface components {
        * @description Access token lifetime in seconds.
        */
       expires_in: number
+    }
+    /** TurnRead */
+    TurnRead: {
+      /** Position */
+      position: number
+      /** Question */
+      question: string
+      /** Answer */
+      answer: string
+      /**
+       * Sources
+       * @description Only those the answer cites.
+       */
+      sources: components['schemas']['Source'][]
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
     }
     /** TwoFactorToggleRequest */
     TwoFactorToggleRequest: {
@@ -3658,6 +3844,133 @@ export interface operations {
         content: {
           'text/event-stream': unknown
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  ask_assistant_api_v1_ai_chat_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChatRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/event-stream': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_conversations_api_v1_ai_conversations_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_ConversationRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  get_conversation_api_v1_ai_conversations__conversation_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        conversation_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ConversationDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  delete_conversation_api_v1_ai_conversations__conversation_id__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        conversation_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {

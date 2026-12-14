@@ -147,6 +147,7 @@ the features on; a later plain `make up` turns them off again. No key or account
 make ai-up        # start with local models and index the content
 make ai-index     # index changed help articles and profiles now (runs hourly anyway)
 make ai-eval      # measure the search quality
+make ai-eval-answers  # ask the real model and check its answers
 ```
 
 - Docker needs about 8 GB of memory. If explanations disappear and `docker compose logs ollama`

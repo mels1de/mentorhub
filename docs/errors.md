@@ -146,6 +146,12 @@ completing before the end.
 `403`. The captcha token in `X-Captcha-Token` is missing, expired, already used, issued for
 another form, or scored too low. Get a new token and retry.
 
+## conversation_not_found
+`404`. No such AI conversation, or it belongs to someone else.
+
+## conversation_full
+`409`. The AI conversation reached its 50 questions. Start a new one.
+
 ## ai_disabled
 `503`. AI features are turned off on this server (`LLM_PROVIDER`, `EMBEDDINGS_ENABLED`).
 
