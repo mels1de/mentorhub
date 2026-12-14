@@ -237,6 +237,8 @@ services:
       OLLAMA_NUM_PARALLEL: 1
       # One for text, one for embeddings; a third would push the others out of memory.
       OLLAMA_MAX_LOADED_MODELS: 2
+      # Old prompts would be kept in up to 8 GB of memory, all that Docker has here.
+      LLAMA_ARG_CACHE_RAM: 0
     ports:
       - "127.0.0.1:${OLLAMA_PORT:-21434}:11434"
     volumes:

@@ -67,7 +67,7 @@ describe('postForEvents', () => {
   })
 
   it('turns an error response into a problem', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(problem(503, 'ai_disabled')))
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(problem(503, 'ai_disabled')))
 
     const error = await post().catch((e: unknown) => e)
 
@@ -75,16 +75,16 @@ describe('postForEvents', () => {
   })
 
   it('refreshes an expired login and repeats the request', async () => {
-    const fetch = vi
-      .fn()
+    const fetchMock = vi
+      .fn<typeof fetch>()
       .mockResolvedValueOnce(problem(401, 'invalid_token'))
       .mockResolvedValueOnce(sse('data: "ok"\n\n'))
-    vi.stubGlobal('fetch', fetch)
-    const refresh = vi.fn().mockResolvedValue('fresh')
+    vi.stubGlobal('fetch', fetchMock)
+    const refresh = vi.fn<() => Promise<string | null>>().mockResolvedValue('fresh')
     const eject = installAuthInterceptors(http, {
       getToken: () => 'old',
       refresh,
-      onSessionExpired: vi.fn(),
+      onSessionExpired: vi.fn<() => void>(),
     })
 
     expect(await post()).toEqual(['ok'])
