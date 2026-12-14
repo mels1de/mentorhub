@@ -1,3 +1,5 @@
+import { captchaHeaders } from '@/lib/captcha'
+
 import type { components } from './schema'
 import { http } from './http'
 
@@ -15,11 +17,13 @@ export type UserPage = Schemas['Page_UserRead_']
 export const AUTH_PREFIX = '/auth/'
 
 export async function register(body: RegisterRequest): Promise<User> {
-  return (await http.post<User>('/auth/register', body)).data
+  const headers = await captchaHeaders('register')
+  return (await http.post<User>('/auth/register', body, { headers })).data
 }
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
-  return (await http.post<LoginResponse>('/auth/login', { email, password })).data
+  const headers = await captchaHeaders('login')
+  return (await http.post<LoginResponse>('/auth/login', { email, password }, { headers })).data
 }
 
 export async function verifyOtp(challengeId: string, code: string): Promise<TokenResponse> {

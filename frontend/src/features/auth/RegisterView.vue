@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { register } from '@/api/auth'
@@ -9,6 +9,7 @@ import AlertMessage from '@/components/ui/AlertMessage.vue'
 import AuthCard from '@/components/ui/AuthCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { prepareCaptcha } from '@/lib/captcha'
 import { zodSchema } from '@/lib/zodSchema'
 import { useAuthStore } from '@/stores/auth'
 
@@ -17,6 +18,9 @@ import { MIN_PASSWORD, registerSchema } from './schemas'
 const auth = useAuthStore()
 const router = useRouter()
 const serverError = ref<string | null>(null)
+
+// A failed load is retried on submit.
+onMounted(() => void prepareCaptcha().catch(() => undefined))
 
 const { handleSubmit, defineField, errors, isSubmitting, setErrors } = useForm({
   validationSchema: zodSchema(registerSchema),

@@ -31,3 +31,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0023](0023-realtime-websocket.md) | Real-time: WebSocket per tab, Redis pub/sub fan-out, single-use ticket auth, polling fallback | Accepted |
 | [0024](0024-transactional-outbox.md) | Transactional outbox for booking events: same-transaction rows, SKIP LOCKED relay | Accepted |
 | [0025](0025-lead-capture.md) | Lead capture: recorded consent, same answer for known emails, SKIP LOCKED follow-ups, HMAC unsubscribe by POST | Accepted |
+| [0026](0026-captcha.md) | Captcha on public forms: reCAPTCHA v3 or Turnstile behind a port, token bound to the form, fail open on outages | Accepted |

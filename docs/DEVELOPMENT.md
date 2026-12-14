@@ -124,6 +124,20 @@ status page (Swagger, Flower, RabbitMQ, RustFS). Production bundles don't contai
 Flower (http://localhost:15555) shows Celery workers and every task with its arguments,
 runtime and result: booking emails, reminders and the 5-minute maintenance jobs.
 
+### Captcha
+
+Off by default. To try it without an account, put Cloudflare's published test keys in `.env`
+and run `make up`:
+
+```
+CAPTCHA_PROVIDER=turnstile
+CAPTCHA_SITE_KEY=1x00000000000000000000BB
+CAPTCHA_SECRET_KEY=1x0000000000000000000000000000000AA
+```
+
+With `2x` instead of `1x` in both keys every check fails. `CAPTCHA_PROVIDER=recaptcha` needs
+your own v3 keys; `CAPTCHA_MIN_SCORE` (0.5) sets how strict it is.
+
 ## API types for the frontend
 
 After changing the API, with the backend running:

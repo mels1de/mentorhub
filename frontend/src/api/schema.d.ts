@@ -790,6 +790,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/captcha/config': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Captcha Config
+     * @description Which captcha the forms must use. Site keys are public by design.
+     */
+    get: operations['captcha_config_api_v1_captcha_config_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/leads': {
     parameters: {
       query?: never
@@ -999,6 +1019,14 @@ export interface components {
      * @enum {string}
      */
     BookingStatus: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired'
+    /** CaptchaConfigRead */
+    CaptchaConfigRead: {
+      provider: components['schemas']['CaptchaProvider']
+      /** Site Key */
+      site_key: string | null
+    }
+    /** @enum {string} */
+    CaptchaProvider: 'disabled' | 'recaptcha' | 'turnstile'
     /** @enum {string} */
     CheckStatus: 'pass' | 'fail'
     /** CursorPage[BookingRead] */
@@ -1834,7 +1862,9 @@ export interface operations {
   register_api_v1_auth_register_post: {
     parameters: {
       query?: never
-      header?: never
+      header?: {
+        'X-Captcha-Token'?: string | null
+      }
       path?: never
       cookie?: never
     }
@@ -1867,7 +1897,9 @@ export interface operations {
   login_api_v1_auth_login_post: {
     parameters: {
       query?: never
-      header?: never
+      header?: {
+        'X-Captcha-Token'?: string | null
+      }
       path?: never
       cookie?: never
     }
@@ -3364,10 +3396,32 @@ export interface operations {
       }
     }
   }
-  capture_lead_api_v1_leads_post: {
+  captcha_config_api_v1_captcha_config_get: {
     parameters: {
       query?: never
       header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CaptchaConfigRead']
+        }
+      }
+    }
+  }
+  capture_lead_api_v1_leads_post: {
+    parameters: {
+      query?: never
+      header?: {
+        'X-Captcha-Token'?: string | null
+      }
       path?: never
       cookie?: never
     }

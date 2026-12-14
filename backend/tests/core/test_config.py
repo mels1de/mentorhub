@@ -83,3 +83,20 @@ def test_cache_and_task_results_use_separate_redis_dbs() -> None:
 
     assert settings.redis_url == "redis://redis:6379/0"
     assert settings.celery_result_backend_url == "redis://redis:6379/1"
+
+
+def test_captcha_provider_without_keys_fails_fast() -> None:
+    with pytest.raises(ValidationError, match="CAPTCHA_SITE_KEY"):
+        make_settings(captcha_provider="recaptcha", captcha_site_key="only-the-site-key")
+
+
+def test_production_refuses_turnstile_test_keys() -> None:
+    keys = {
+        "captcha_provider": "turnstile",
+        "captcha_site_key": "1x00000000000000000000AA",
+        "captcha_secret_key": SecretStr("1x0000000000000000000000000000000AA"),
+    }
+
+    assert make_settings(**keys).captcha_uses_test_keys
+    with pytest.raises(ValidationError, match="test keys"):
+        make_settings(environment="production", secret_key=SecretStr(STRONG_SECRET), **keys)
