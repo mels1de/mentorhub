@@ -1,0 +1,42 @@
+# Visible at Prometheus → Alerts. Nothing sends them anywhere yet (no Alertmanager locally).
+groups:
+  - name: mentorhub
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} does not answer the scrape"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status="5xx"}[5m]))
+            / sum(rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 5% of API requests fail with 5xx"
+
+      - alert: SlowApi
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_highr_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 API latency is above 500 ms"
+
+      - alert: NoCeleryWorker
+        # Consumers as RabbitMQ sees them: Flower keeps killed workers "online" until it hears otherwise.
+        expr: min(rabbitmq_queue_consumers{queue=~"default|ai|emails"}) == 0 or absent(rabbitmq_queue_consumers{queue="default"})
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "A Celery queue has no worker: its emails or AI jobs wait"
+
+      - alert: QueueBacklog
+        expr: max by (queue) (rabbitmq_queue_messages_ready{queue!~"celeryev.*|.*pidbox"}) > 100
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Queue {{ $labels.queue }} has more than 100 waiting messages"

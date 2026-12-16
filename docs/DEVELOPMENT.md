@@ -40,6 +40,8 @@ changes.
 | RabbitMQ AMQP / UI | `localhost:15672` / <http://localhost:15673> |
 | RustFS S3 / console | <http://localhost:19000> / <http://localhost:19001> |
 | Mailpit UI / SMTP | <http://localhost:8025> / `localhost:11025` |
+| Flower | <http://localhost:15555> |
+| Grafana / Prometheus (`make obs-up`) | <http://localhost:13000> / <http://localhost:19090> |
 
 Host ports are offset from the defaults so the stack coexists with other local projects;
 inside the Compose network services use their normal ports (`db:5432`, `redis:6379`...).
@@ -175,6 +177,23 @@ docker compose exec backend python -c \
 ```
 
 Queues and messages: RabbitMQ UI on <http://localhost:15673> (`mentorhub` / `mentorhub`).
+
+## Monitoring
+
+```bash
+make obs-up      # Prometheus, Grafana, Postgres and Redis exporters
+make obs-down    # stop them; the collected data is kept
+```
+
+Grafana (<http://localhost:13000>) opens the **MentorHub** dashboard without logging in
+(read-only; `admin` / `admin` to edit). It shows API traffic, errors and p50/p95/p99 latency, the
+busiest and slowest endpoints, Celery tasks per minute, task runtimes, failures and waiting
+messages per queue, Postgres, Redis and the API process. Alert rules are listed in Prometheus →
+Alerts (<http://localhost:19090/alerts>); nothing sends them anywhere locally.
+
+What is scraped every 15 s: the API's `/metrics`, Flower's `/metrics` (Celery events), RabbitMQ's
+built-in exporter (`:15692`, per queue) and the two exporters. `/metrics` is not proxied by
+nginx, so it is not public. Config: `infra/prometheus/`, `infra/grafana/`.
 
 ## CI
 
