@@ -20,6 +20,7 @@ function refresh(): void {
   void queryClient.invalidateQueries({ queryKey: ['notifications'] })
   void queryClient.invalidateQueries({ queryKey: ['bookings'] })
   void queryClient.invalidateQueries({ queryKey: ['plans'] })
+  void queryClient.invalidateQueries({ queryKey: ['chats'] })
 }
 
 async function connect(): Promise<void> {
@@ -36,6 +37,8 @@ async function connect(): Promise<void> {
     ws.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as { type?: string }
       if (message.type === 'notification') refresh()
+      else if (message.type === 'message' || message.type === 'message_read')
+        void queryClient.invalidateQueries({ queryKey: ['chats'] })
     }
     ws.onclose = () => {
       if (socket === ws) socket = null

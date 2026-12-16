@@ -7,6 +7,7 @@ import { actOnBooking, type Booking, type BookingAction } from '@/api/bookings'
 import { toProblem } from '@/api/problem'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import MessageButton from '@/features/chat/MessageButton.vue'
 
 import { ACTION_LABELS, STATUS_STYLES, availableActions, type Viewer } from './actions'
 import NotesBox from './NotesBox.vue'
@@ -101,7 +102,7 @@ const when = computed(
         class="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
       />
     </div>
-    <div v-if="actions.length" class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <BaseButton
         v-for="action in actions"
         :key="action"
@@ -117,6 +118,10 @@ const when = computed(
       >
         {{ askingReason === action ? `${ACTION_LABELS[action]} booking` : ACTION_LABELS[action] }}
       </BaseButton>
+      <MessageButton
+        :target="{ booking_id: booking.id }"
+        :label="viewer === 'mentor' ? 'Message the mentee' : 'Message the mentor'"
+      />
     </div>
 
     <NotesBox

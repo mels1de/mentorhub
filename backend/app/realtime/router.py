@@ -9,7 +9,7 @@ from redis.asyncio.client import PubSub
 
 from app.db.redis import RedisDep
 from app.modules.auth.dependencies import CurrentUser
-from app.realtime import TICKET_TTL, Tickets, channel
+from app.realtime import TICKET_TTL, RealtimePublisher, RedisPublisher, Tickets, channel
 
 # Proxies drop idle connections (nginx after its read timeout); a ping keeps them open and
 # lets the browser notice a dead connection.
@@ -28,6 +28,13 @@ class Ticket(BaseModel):
 
 def get_tickets(redis: RedisDep) -> Tickets:
     return Tickets(redis)
+
+
+def get_publisher(redis: RedisDep) -> RealtimePublisher:
+    return RedisPublisher(redis)
+
+
+PublisherDep = Annotated[RealtimePublisher, Depends(get_publisher)]
 
 
 @router.post("/ticket")

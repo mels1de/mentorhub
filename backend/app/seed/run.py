@@ -27,6 +27,7 @@ from app.modules.bookings.models import Booking, BookingStatus, Party
 from app.modules.bookings.schemas import BookingCreate
 from app.modules.bookings.service import BookingService
 from app.modules.bookings.states import Action
+from app.modules.chat.models import Chat, ChatMessage
 from app.modules.mentors.models import MentorProfile
 from app.modules.mentors.schemas import MentorLocation, MentorProfileWrite
 from app.modules.mentors.service import CATALOG_CACHE, MentorService
@@ -46,6 +47,8 @@ SEED = 2027
 
 # Order matters only for readability: TRUNCATE ... CASCADE follows the foreign keys anyway.
 DOMAIN_TABLES = [
+    "chat_messages",
+    "chats",
     "reviews",
     "bookings",
     "availability_overrides",
@@ -116,6 +119,7 @@ class Seeder:
         await self._days_off(public)
         await self._past_sessions(public, mentees)
         await self._upcoming_sessions(public, mentees)
+        await self._chats(mentors[0], mentees)
         return self.counts
 
     async def _skills(self) -> dict[str, Skill]:
@@ -281,6 +285,26 @@ class Seeder:
                 except AppError:
                     continue  # e.g. the mentee is already booked at that time
                 self._count("upcoming bookings")
+
+    async def _chats(self, mentor: Mentor, mentees: list[User]) -> None:
+        """The demo mentor has a few threads; the second one waits for an answer."""
+        now = datetime.now(UTC)
+        for number, (mentee, lines) in enumerate(zip(mentees, data.CHATS, strict=False)):
+            chat = Chat(id=uuid.uuid7(), mentor_id=mentor.profile.id, mentee_id=mentee.id)
+            sent = now - timedelta(days=number + 1)
+            for from_mentee, body in lines:
+                sent += timedelta(minutes=self.rng.randint(5, 90))
+                sender = mentee.id if from_mentee else mentor.user.id
+                self.session.add(
+                    ChatMessage(chat_id=chat.id, sender_id=sender, body=body, created_at=sent)
+                )
+                self._count("chat messages")
+            chat.last_message_at = sent
+            chat.mentee_read_at = sent
+            chat.mentor_read_at = None if number == 1 else sent
+            self.session.add(chat)
+            self._count("chats")
+        await self.session.commit()
 
     def _unique_email(self, local_part: str) -> str:
         email, n = f"{local_part}@{data.DOMAIN}", 1

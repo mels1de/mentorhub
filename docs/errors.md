@@ -139,6 +139,9 @@ completing before the end.
 ## notes_shared
 `409`. The summary is already shared: change the summary itself, not the notes.
 
+## chat_not_found
+`404`. No such chat, or the caller is not one of its two people.
+
 ## review_not_found
 `404`. No such review, or the booking has no review yet.
 
@@ -155,7 +158,7 @@ completing before the end.
 `403`. The captcha token in `X-Captcha-Token` is missing, expired, already used, issued for
 another form, or scored too low. Get a new token and retry.
 
-## conversation_not_found
+## chat_not_found
 `404`. No such AI conversation, or it belongs to someone else.
 
 ## conversation_full

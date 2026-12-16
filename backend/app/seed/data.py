@@ -113,3 +113,23 @@ SCHEDULES: list[list[tuple[tuple[int, ...], str, str]]] = [
     [((0, 1, 2, 3), "07:30", "09:00"), ((0, 1, 2, 3), "19:00", "21:30")],
     [((1, 3), "12:00", "15:00"), ((5,), "09:00", "13:00")],
 ]
+
+# Threads of the demo mentor, as (written by the mentee, text). The first is with mentee@.
+CHATS: list[list[tuple[bool, str]]] = [
+    [
+        (True, "Hi Olena! I'm preparing for my first backend interviews. Could we work on that?"),
+        (False, "Hi Taras, sure. Which stack, and how soon are the interviews?"),
+        (True, "Python and FastAPI. The first one is in about three weeks."),
+        (False, "Good, that's enough time. Book a session and bring one task you got stuck on."),
+        (True, "Booked for next week. Thank you!"),
+    ],
+    [
+        (True, "Hello! Do you also review CVs, or only code?"),
+        (False, "Both. Send the CV before the session so I can read it first."),
+        (True, "Great, I'll send it tonight. Is a PDF fine?"),
+    ],
+    [
+        (True, "Thanks for yesterday's session, the system design part really helped."),
+        (False, "Glad to hear it. Try the URL shortener exercise and tell me how it goes."),
+    ],
+]

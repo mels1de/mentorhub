@@ -13,12 +13,14 @@ import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { DevHeaderLinks } from '@/components/dev'
+import { useChatUnread } from '@/features/chat/useChats'
 import NotificationBell from '@/features/notifications/NotificationBell.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
 const queryClient = useQueryClient()
+const chatUnread = useChatUnread()
 
 async function logout(): Promise<void> {
   await auth.logout()
@@ -36,7 +38,12 @@ const main = computed(() => [
         { name: 'assistant', label: 'Assistant' },
       ]
     : [{ name: 'get-matched', label: 'Get matched' }]),
-  ...(auth.hasRole('mentee', 'mentor') ? [{ name: 'bookings', label: 'My bookings' }] : []),
+  ...(auth.hasRole('mentee', 'mentor')
+    ? [
+        { name: 'bookings', label: 'My bookings' },
+        { name: 'chats', label: 'Messages', badge: chatUnread.data.value ?? 0 },
+      ]
+    : []),
 ])
 const personal = computed(() => [
   { name: 'account', label: 'Account' },
@@ -78,7 +85,14 @@ const menuItem =
           :to="{ name: link.name }"
           class="whitespace-nowrap rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100"
           active-class="bg-indigo-50 font-medium text-indigo-800"
-          >{{ link.label }}</RouterLink
+          >{{ link.label
+          }}<span
+            v-if="'badge' in link && link.badge"
+            class="ml-1.5 inline-block min-w-5 animate-pop-in rounded-full bg-indigo-600 px-1.5 text-center text-xs leading-5 font-semibold text-white"
+            :aria-label="`${link.badge} unread`"
+            data-testid="chat-badge"
+            >{{ link.badge > 99 ? '99+' : link.badge }}</span
+          ></RouterLink
         >
       </div>
 
