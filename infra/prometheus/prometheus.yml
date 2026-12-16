@@ -1,0 +1,36 @@
+# Pull model: Prometheus asks each service for /metrics every 15 s. A service that stops
+# answering shows up as `up == 0` instead of silently sending nothing.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: api
+    static_configs:
+      - targets: ["backend:8000"]
+
+  # Celery: task counts, runtimes and online workers, from the events Flower listens to.
+  - job_name: celery
+    static_configs:
+      - targets: ["flower:5555"]
+
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+    # Per-queue numbers (messages waiting in "ai", "emails"...) instead of totals only.
+    metrics_path: /metrics/per-object
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up up-full ai-up ai-index ai-eval ai-eval-answers ai-eval-pipelines down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
+.PHONY: help up up-full obs-up obs-down ai-up ai-index ai-eval ai-eval-answers ai-eval-pipelines down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
 	fe-dev fe-test fe-lint gen-api
 
 COMPOSE := docker compose
@@ -20,6 +20,12 @@ ai-up: ## Start the stack with local AI models (first run downloads about 4 GB)
 	$(COMPOSE) exec ollama ollama pull qwen3.5:4b
 	LLM_PROVIDER=$${LLM_PROVIDER:-ollama} EMBEDDINGS_ENABLED=true $(COMPOSE) --profile ai up -d --build --wait backend worker beat
 	$(MAKE) ai-index
+
+obs-up: ## Start Prometheus and Grafana: Grafana on http://localhost:13000, Prometheus on :19090
+	$(COMPOSE) --profile observability up -d --wait prometheus grafana postgres-exporter redis-exporter
+
+obs-down: ## Stop Prometheus, Grafana and the exporters (their data is kept)
+	$(COMPOSE) --profile observability stop prometheus grafana postgres-exporter redis-exporter
 
 ai-index: ## Embed new and changed help articles and mentor profiles now
 	$(COMPOSE) exec worker celery -A app.worker.celery_app call ai.reindex

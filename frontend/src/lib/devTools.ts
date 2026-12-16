@@ -15,6 +15,11 @@ export const DEV_TOOLS: readonly DevTool[] = [
     description: 'Try every endpoint',
   },
   { name: 'Flower', url: 'http://localhost:15555', description: 'Celery workers and every task' },
+  {
+    name: 'Grafana',
+    url: 'http://localhost:13000',
+    description: 'Metrics dashboard (after make obs-up)',
+  },
   { name: 'RabbitMQ', url: 'http://localhost:15673', description: 'Queues (login from .env)' },
   { name: 'RustFS (S3)', url: 'http://localhost:19001', description: 'Uploaded photos' },
 ]

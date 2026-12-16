@@ -39,3 +39,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0031](0031-learning-plan.md) | Learning plan: schema-validated answer, written by a Celery task, weeks in JSONB | Accepted |
 | [0032](0032-ai-pipelines.md) | AI pipelines for session notes, review moderation and leads: the model suggests, a person decides | Accepted |
 | [0033](0033-chat.md) | Chat: one thread per mentor and mentee, sent over HTTP, pushed over the WebSocket | Accepted |
+| [0034](0034-observability.md) | Metrics: Prometheus pulls from every part, a Grafana dashboard kept in git, alert rules without delivery | Accepted |
