@@ -38,3 +38,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0030](0030-dashboards-and-ui-kit.md) | Dashboards counted in SQL through the owning modules, own small charts, Reka UI for menus | Accepted |
 | [0031](0031-learning-plan.md) | Learning plan: schema-validated answer, written by a Celery task, weeks in JSONB | Accepted |
 | [0032](0032-ai-pipelines.md) | AI pipelines for session notes, review moderation and leads: the model suggests, a person decides | Accepted |
+| [0033](0033-chat.md) | Chat: one thread per mentor and mentee, sent over HTTP, pushed over the WebSocket | Accepted |

@@ -9,10 +9,13 @@ import MentorAvatar from '@/components/mentor/MentorAvatar.vue'
 import RatingBadge from '@/components/mentor/RatingBadge.vue'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BookingPanel from '@/features/bookings/BookingPanel.vue'
+import MessageButton from '@/features/chat/MessageButton.vue'
+import { useAuthStore } from '@/stores/auth'
 
 import MentorReviews from './MentorReviews.vue'
 
 const props = defineProps<{ id: string }>()
+const auth = useAuthStore()
 
 const mentor = useQuery({
   queryKey: computed(() => ['mentors', props.id]),
@@ -47,7 +50,7 @@ const notFound = computed(() => mentor.error.value && toProblem(mentor.error.val
           :url="mentor.data.value.avatar_url"
           size="lg"
         />
-        <div class="space-y-2">
+        <div class="flex-1 space-y-2">
           <h1 class="text-3xl font-semibold">{{ mentor.data.value.display_name }}</h1>
           <p class="text-lg text-slate-700">{{ mentor.data.value.headline }}</p>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -66,6 +69,12 @@ const notFound = computed(() => mentor.error.value && toProblem(mentor.error.val
             }}</span>
           </div>
         </div>
+        <MessageButton
+          v-if="auth.hasRole('mentee')"
+          :target="{ mentor_id: mentor.data.value.id }"
+          label="Message"
+          class="sm:self-start"
+        />
       </header>
 
       <ul class="flex flex-wrap gap-2">

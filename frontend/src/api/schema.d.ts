@@ -806,6 +806,105 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/chats': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Chats
+     * @description The caller's chats, the most recently active first.
+     */
+    get: operations['list_chats_api_v1_chats_get']
+    put?: never
+    /**
+     * Open Chat
+     * @description Find the chat with a mentor (or of a booking), starting it if needed.
+     */
+    post: operations['open_chat_api_v1_chats_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/chats/unread': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Unread Messages */
+    get: operations['unread_messages_api_v1_chats_unread_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/chats/{chat_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Read Chat */
+    get: operations['read_chat_api_v1_chats__chat_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/chats/{chat_id}/messages': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List Messages
+     * @description Newest first; follow `next_cursor` for older messages.
+     */
+    get: operations['list_messages_api_v1_chats__chat_id__messages_get']
+    put?: never
+    /** Send Message */
+    post: operations['send_message_api_v1_chats__chat_id__messages_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/chats/{chat_id}/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Mark Read
+     * @description Everything sent so far has been seen.
+     */
+    put: operations['mark_read_api_v1_chats__chat_id__read_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/notifications': {
     parameters: {
       query?: never
@@ -1416,6 +1515,89 @@ export interface components {
     }
     /** @enum {string} */
     CaptchaProvider: 'disabled' | 'recaptcha' | 'turnstile'
+    /** ChatLastMessage */
+    ChatLastMessage: {
+      /**
+       * Body
+       * @description The first 120 characters.
+       */
+      body: string
+      /** Mine */
+      mine: boolean
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** ChatMessageRead */
+    ChatMessageRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Chat Id
+       * Format: uuid
+       */
+      chat_id: string
+      /**
+       * Sender Id
+       * Format: uuid
+       */
+      sender_id: string
+      /** Mine */
+      mine: boolean
+      /** Body */
+      body: string
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
+    /** ChatMessageWrite */
+    ChatMessageWrite: {
+      /** Body */
+      body: string
+    }
+    /**
+     * ChatOpen
+     * @description A mentee opens a chat from a mentor's page; either side from a booking they share.
+     */
+    ChatOpen: {
+      /** Mentor Id */
+      mentor_id?: string | null
+      /** Booking Id */
+      booking_id?: string | null
+    }
+    /** ChatRead */
+    ChatRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Mentor Id
+       * Format: uuid
+       */
+      mentor_id: string
+      /**
+       * Other Name
+       * @description The mentor's name, or the mentee's for the mentor.
+       */
+      other_name: string
+      last_message: components['schemas']['ChatLastMessage'] | null
+      /**
+       * Last Message At
+       * Format: date-time
+       */
+      last_message_at: string
+      /** Unread */
+      unread: number
+    }
     /** ChatRequest */
     ChatRequest: {
       /**
@@ -1428,6 +1610,14 @@ export interface components {
        * @description Omit to start a new one.
        */
       conversation_id?: string | null
+    }
+    /** ChatUnread */
+    ChatUnread: {
+      /**
+       * Count
+       * @description Unread messages in all of the user's chats.
+       */
+      count: number
     }
     /** @enum {string} */
     CheckStatus: 'pass' | 'fail'
@@ -1470,6 +1660,30 @@ export interface components {
     CursorPage_BookingRead_: {
       /** Items */
       items: components['schemas']['BookingRead'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
+    /** CursorPage[ChatMessageRead] */
+    CursorPage_ChatMessageRead_: {
+      /** Items */
+      items: components['schemas']['ChatMessageRead'][]
+      /**
+       * Next Cursor
+       * @description Pass as `cursor` to get the next page.
+       */
+      next_cursor: string | null
+      /** Has More */
+      has_more: boolean
+    }
+    /** CursorPage[ChatRead] */
+    CursorPage_ChatRead_: {
+      /** Items */
+      items: components['schemas']['ChatRead'][]
       /**
        * Next Cursor
        * @description Pass as `cursor` to get the next page.
@@ -4388,6 +4602,224 @@ export interface operations {
         content: {
           'application/json': components['schemas']['SessionNotesRead']
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_chats_api_v1_chats_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_ChatRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  open_chat_api_v1_chats_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChatOpen']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChatRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  unread_messages_api_v1_chats_unread_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChatUnread']
+        }
+      }
+    }
+  }
+  read_chat_api_v1_chats__chat_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        chat_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChatRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  list_messages_api_v1_chats__chat_id__messages_get: {
+    parameters: {
+      query?: {
+        /** @description Opaque `next_cursor` from the previous page; omit for the first page. */
+        cursor?: string | null
+        /** @description Items per page. */
+        limit?: number
+      }
+      header?: never
+      path: {
+        chat_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CursorPage_ChatMessageRead_']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  send_message_api_v1_chats__chat_id__messages_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        chat_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChatMessageWrite']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ChatMessageRead']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ValidationProblem']
+        }
+      }
+    }
+  }
+  mark_read_api_v1_chats__chat_id__read_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        chat_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {
