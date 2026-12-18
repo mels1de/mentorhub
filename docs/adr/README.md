@@ -40,3 +40,4 @@ decision → alternatives → consequences. New decision = new file, never rewri
 | [0032](0032-ai-pipelines.md) | AI pipelines for session notes, review moderation and leads: the model suggests, a person decides | Accepted |
 | [0033](0033-chat.md) | Chat: one thread per mentor and mentee, sent over HTTP, pushed over the WebSocket | Accepted |
 | [0034](0034-observability.md) | Metrics: Prometheus pulls from every part, a Grafana dashboard kept in git, alert rules without delivery | Accepted |
+| [0035](0035-load-testing.md) | Load testing: k6 in an open model against a second API on a generated 1M-mentor database; 503 when the pool is exhausted | Accepted |

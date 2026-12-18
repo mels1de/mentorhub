@@ -12,6 +12,15 @@ scrape_configs:
     static_configs:
       - targets: ["backend:8000"]
 
+  # The load-test API (make loadtest): every replica, found by its Compose name. While it is
+  # not running there are no targets at all, so no ServiceDown alert either.
+  - job_name: api-bench
+    dns_sd_configs:
+      - names: [api-bench]
+        type: A
+        port: 8000
+        refresh_interval: 5s
+
   # Celery: task counts, runtimes and online workers, from the events Flower listens to.
   - job_name: celery
     static_configs:

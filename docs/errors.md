@@ -25,6 +25,11 @@ Feature modules add their own codes here when they subclass these.
 ## internal_error
 `500`. Unexpected server error. No `detail`.
 
+## service_busy
+`503`. Every database connection of the API process was busy for `DB_POOL_TIMEOUT` seconds:
+the API is overloaded. Carries `Retry-After`; nothing was changed, so the request is safe to
+repeat.
+
 ## validation_error
 `422`. Request failed schema validation. Extension `errors: [{loc, msg, type}]`; submitted
 values are never echoed back.

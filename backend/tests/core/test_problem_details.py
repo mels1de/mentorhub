@@ -4,6 +4,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from app.core.exceptions import AppError, AuthenticationError, NotFoundError
 from app.core.problem_details import PROBLEM_JSON, PROBLEM_TYPE_BASE
@@ -39,6 +40,10 @@ def routes(app: FastAPI) -> None:
     @app.get("/http-exc")
     async def http_exc() -> None:
         raise HTTPException(status_code=418, detail="No coffee here", headers={"X-Extra": "1"})
+
+    @app.get("/pool-timeout")
+    async def pool_timeout() -> None:
+        raise PoolTimeoutError("QueuePool limit of size 5 overflow 10 reached")
 
     @app.post("/register")
     async def register(body: Registration) -> None: ...
@@ -130,3 +135,13 @@ async def test_validation_error_lists_fields_without_echoing_input(client: Async
     assert {tuple(e["loc"]) for e in body["errors"]} == {("body", "password"), ("body", "age")}
     assert all(set(e) == {"loc", "msg", "type"} for e in body["errors"])
     assert "secret123" not in response.text
+
+
+async def test_exhausted_connection_pool_is_503_with_retry_after(client: AsyncClient) -> None:
+    response = await client.get("/pool-timeout")
+
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "1"
+    body = response.json()
+    assert body["code"] == "service_busy"
+    assert "QueuePool" not in response.text

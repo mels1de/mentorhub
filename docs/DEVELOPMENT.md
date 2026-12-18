@@ -195,6 +195,27 @@ What is scraped every 15 s: the API's `/metrics`, Flower's `/metrics` (Celery ev
 built-in exporter (`:15692`, per queue) and the two exporters. `/metrics` is not proxied by
 nginx, so it is not public. Config: `infra/prometheus/`, `infra/grafana/`.
 
+## Measurements and load tests
+
+Everything runs on a separate database, `mentorhub_bench`, and a second API on it
+(`api-bench`), so the dev data is never touched ([ADR-0035](adr/0035-load-testing.md)).
+Results and charts land in `docs/measurements/`; the conclusions are in
+[measurements.md](measurements.md).
+
+```bash
+make bench-data n=1000000            # generate mentors (100k by default; 1M takes about a minute)
+make bench-sql                       # pagination and geo queries, EXPLAIN ANALYZE
+make obs-up                          # Grafana, to watch the load tests
+make loadtest                        # ramp up to 150 visits/s, watch the "Load test" row in Grafana
+make loadtest-capacity replicas=2    # p95 at fixed rates with two API containers
+make loadtest-cache                  # the catalog page from Redis vs from Postgres
+make bench-plots                     # redraw the charts
+make loadtest-down                   # stop the load-test API
+```
+
+k6 logs in five `bench-mentee-N@example.com` accounts at the start of a run. The API allows
+ten logins a minute from one address, so wait a minute between two quick runs.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every PR and on `main`: backend (ruff, mypy, migrations

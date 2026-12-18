@@ -1,0 +1,43 @@
+rows,experiment,variant,x,median_ms,plan
+1000000,pagination,count(*) for the total,0,133.64,Seq Scan
+1000000,pagination,offset,1,0.04,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,10,0.18,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,100,2.17,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,1000,14.32,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,2500,32.18,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,4500,52.01,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,10000,120.64,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,offset,25000,214.90,Seq Scan
+1000000,pagination,offset,45000,240.17,Seq Scan
+1000000,pagination,"keyset, index on created_at",1,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",10,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",100,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",1000,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",2500,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",4500,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",10000,0.04,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",25000,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on created_at",45000,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",1,0.03,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",10,0.02,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",100,0.02,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",1000,0.02,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",2500,0.02,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",4500,0.03,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",10000,0.03,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",25000,0.02,Index Scan (ix_bench_created_at_id) > Index Scan (pk_users)
+1000000,pagination,"keyset, index on (created_at, id)",45000,0.03,Index Scan (ix_mentor_profiles_created_at) > Index Scan (pk_users)
+1000000,geo radius,GiST index,10,0.06,Index Scan (ix_mentor_profiles_geog)
+1000000,geo radius,GiST index,50,14.61,Bitmap Heap Scan > Bitmap Index Scan (ix_mentor_profiles_geog)
+1000000,geo radius,GiST index,200,21.75,Bitmap Heap Scan > Bitmap Index Scan (ix_mentor_profiles_geog)
+1000000,geo nearest 20,GiST index,0,0.12,Index Scan (ix_mentor_profiles_geog)
+1000000,geo radius,no index,10,318.37,Seq Scan
+1000000,geo radius,no index,50,317.87,Seq Scan
+1000000,geo radius,no index,200,319.23,Seq Scan
+1000000,geo nearest 20,no index,0,134.33,Seq Scan
+1000000,geo bbox,"B-tree (latitude, longitude)",0.2,0.08,Index Scan (ix_mentor_profiles_latitude_longitude)
+1000000,geo bbox,"B-tree (latitude, longitude)",1,0.44,Index Scan (ix_mentor_profiles_latitude_longitude)
+1000000,geo bbox,"B-tree (latitude, longitude)",5,6.65,Bitmap Heap Scan > Bitmap Index Scan (ix_mentor_profiles_latitude_longitude)
+1000000,geo bbox,no index,0.2,47.89,Seq Scan
+1000000,geo bbox,no index,1,48.14,Seq Scan
+1000000,geo bbox,no index,5,49.16,Seq Scan
