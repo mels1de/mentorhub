@@ -1,12 +1,17 @@
 .DEFAULT_GOAL := help
 .PHONY: help up up-full obs-up obs-down ai-up ai-index ai-eval ai-eval-answers ai-eval-pipelines down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
-	fe-dev fe-test fe-lint gen-api
+	fe-dev fe-test fe-lint gen-api bench-data bench-sql bench-plots loadtest loadtest-capacity loadtest-cache loadtest-down
 
 COMPOSE := docker compose
 BACKEND := cd backend && uv run
+BENCH := cd backend && POSTGRES_DB=mentorhub_bench uv run python -m
+LOADTEST := $(COMPOSE) --profile loadtest
+K6 := $(LOADTEST) run --rm --no-deps k6 run -q -o opentelemetry
+replicas ?= 1
+rates ?= 50 100 200 300 400 500 600
 
 help: ## List targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
 up: ## Start the stack (API on http://localhost:18000)
 	$(COMPOSE) up -d --build
@@ -26,6 +31,30 @@ obs-up: ## Start Prometheus and Grafana: Grafana on http://localhost:13000, Prom
 
 obs-down: ## Stop Prometheus, Grafana and the exporters (their data is kept)
 	$(COMPOSE) --profile observability stop prometheus grafana postgres-exporter redis-exporter
+
+bench-data: ## Generated mentors in the separate mentorhub_bench database: make bench-data [n=100000]
+	$(BENCH) bench.data --mentors $(or $(n),100000)
+
+bench-sql: ## Time pagination and geo queries on the bench database, save docs/measurements/sql-*.csv
+	$(BENCH) bench.sql
+
+bench-plots: ## Draw the charts in docs/measurements from the saved results
+	$(BENCH) bench.plots
+
+loadtest: ## Ramp traffic on an API over the bench database, watch Grafana: make loadtest [peak=150 replicas=1]
+	$(LOADTEST) up -d --wait --scale api-bench=$(replicas) api-bench
+	$(K6) -e PEAK=$(or $(peak),150) /scripts/traffic.js
+
+loadtest-capacity: ## p95 at fixed rates, one summary per rate: make loadtest-capacity [replicas=1 rates="25 50"]
+	$(LOADTEST) up -d --wait --scale api-bench=$(replicas) api-bench
+	for rate in $(rates); do $(K6) -e RATE=$$rate -e SUMMARY=capacity-$(replicas)x-$$rate /scripts/traffic.js || true; done
+
+loadtest-cache: ## The catalog page with and without the Redis cache, over HTTP
+	$(LOADTEST) up -d --wait --scale api-bench=1 api-bench
+	$(K6) -e SUMMARY=cache /scripts/cache.js
+
+loadtest-down: ## Stop the load-test API
+	$(LOADTEST) stop api-bench
 
 ai-index: ## Embed new and changed help articles and mentor profiles now
 	$(COMPOSE) exec worker celery -A app.worker.celery_app call ai.reindex

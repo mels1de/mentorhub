@@ -6,9 +6,10 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.core.exceptions import AppError
+from app.core.exceptions import AppError, ServiceBusyError
 
 PROBLEM_JSON = "application/problem+json"
 PROBLEM_TYPE_BASE = "https://github.com/mels1de/mentorhub/blob/main/docs/errors.md#"
@@ -81,6 +82,20 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     )
 
 
+async def pool_timeout_handler(request: Request, exc: PoolTimeoutError) -> JSONResponse:
+    logger.warning("db_pool_exhausted", path=request.url.path)
+    busy = ServiceBusyError()
+    return problem_response(
+        status=busy.status_code,
+        title=busy.title,
+        instance=request.url.path,
+        type_=PROBLEM_TYPE_BASE + busy.code,
+        detail=busy.detail,
+        extensions={"code": busy.code},
+        headers=busy.headers,
+    )
+
+
 async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     # Framework-level errors (unknown route, wrong method, security deps): no domain meaning.
     title = _status_phrase(exc.status_code)
@@ -110,4 +125,5 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, app_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(PoolTimeoutError, pool_timeout_handler)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]

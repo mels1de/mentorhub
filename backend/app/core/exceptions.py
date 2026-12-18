@@ -81,3 +81,17 @@ class TooManyRequestsError(AppError):
             extensions={"retry_after": retry_after},
             headers={"Retry-After": str(retry_after)},
         )
+
+
+class ServiceBusyError(AppError):
+    """Every database connection is in use: the API is overloaded, try again shortly."""
+
+    status_code = 503
+    code = "service_busy"
+    title = "Service Unavailable"
+
+    def __init__(self, *, retry_after: int = 1) -> None:
+        super().__init__(
+            "The service is busy. Try again in a moment.",
+            headers={"Retry-After": str(retry_after)},
+        )

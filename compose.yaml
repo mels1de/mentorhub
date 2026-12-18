@@ -264,6 +264,8 @@ services:
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=15d
+      # k6 pushes its numbers here over OTLP during a load test.
+      - --web.enable-otlp-receiver
     volumes:
       - ./infra/prometheus:/etc/prometheus:ro
       - prometheusdata:/prometheus
@@ -314,6 +316,60 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+
+  # --- profile "loadtest": an API on the generated bench database, and k6 (make loadtest) ---
+  api-bench:
+    <<: *backend
+    profiles: [loadtest]
+    # No --reload and no access log: both would cost time that the measurement counts.
+    # No published port: k6 reaches every replica by name (make loadtest replicas=2).
+    command:
+      ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      <<: *backend-env
+      POSTGRES_DB: mentorhub_bench
+      # Its own Redis database: the catalog cache keys would otherwise mix with the dev API's.
+      REDIS_DB: 2
+      CAPTCHA_PROVIDER: disabled
+      LLM_PROVIDER: disabled
+      EMBEDDINGS_ENABLED: "false"
+      LOG_LEVEL: WARNING
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: "no"
+
+  k6:
+    profiles: [loadtest]
+    image: grafana/k6:2.4.0
+    environment:
+      BASE_URL: http://api-bench:8000
+      K6_NO_USAGE_REPORT: "true"
+      K6_OTEL_EXPORTER_PROTOCOL: http/protobuf
+      K6_OTEL_HTTP_EXPORTER_ENDPOINT: prometheus:9090
+      K6_OTEL_HTTP_EXPORTER_URL_PATH: /api/v1/otlp/v1/metrics
+      K6_OTEL_HTTP_EXPORTER_INSECURE: "true"
+      K6_OTEL_METRIC_PREFIX: k6_
+      K6_OTEL_FLUSH_INTERVAL: 5s
+    volumes:
+      - ./loadtest/k6:/scripts:ro
+      - ./docs/measurements:/results
+    depends_on:
+      api-bench:
+        condition: service_healthy
+    restart: "no"
 
 volumes:
   pgdata:

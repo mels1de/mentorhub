@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     postgres_user: str = "mentorhub"
     postgres_password: SecretStr = SecretStr("mentorhub")
     postgres_db: str = "mentorhub"
+    # Connections per API process. When all are busy a request waits up to db_pool_timeout
+    # seconds, then gets a 503: under overload a quick refusal beats a 30-second hang.
+    db_pool_size: int = Field(default=5, ge=1, le=100)
+    db_max_overflow: int = Field(default=10, ge=0, le=100)
+    db_pool_timeout: float = Field(default=5, gt=0, le=60)
 
     # @property, not @computed_field: computed fields end up in repr() and model_dump().
     @property
