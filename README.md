@@ -38,7 +38,7 @@ Full guide — ports, logs, database access, migrations, tests: [docs/DEVELOPMEN
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) and [architecture decision records](docs/adr/)
+- [Architecture](docs/ARCHITECTURE.md), [diagrams](docs/diagrams.md) (C4, database, sequences) and [architecture decision records](docs/adr/)
 - [Tech decisions and versions](docs/TECH_DECISIONS.md)
 - [Error codes](docs/errors.md)
 - [Deployment (production stack)](docs/DEPLOYMENT.md)
