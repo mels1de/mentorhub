@@ -33,3 +33,10 @@ they don't show rates or percentiles over time.
 **Consequences.** Four more containers when the profile is on (about 370 MB of RAM, Grafana most of it). The metrics
 are kept 15 days. With several API processes `prometheus_client` would need multiprocess mode;
 the API runs one process per container, so replicas are scraped one by one.
+
+**Update (streamed responses).** The AI match and the assistant stream their answers for
+20–30 s over server-sent events. Counted to the end of the stream, each looked like a
+30-second request: p95 jumped to several seconds whenever someone used AI, and `SlowApi`
+would have fired. Latency now ends when the response starts
+(`should_exclude_streaming_duration`); for JSON responses that differs by microseconds. How
+long the model takes is a property of the model, not of the API.

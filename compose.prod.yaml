@@ -59,6 +59,10 @@ services:
 
   backend:
     <<: *backend
+    # One process per container, so each /metrics scrape sees the whole process; scale with
+    # replicas (API_REPLICAS) instead of uvicorn --workers. nginx spreads requests over them.
+    deploy:
+      replicas: ${API_REPLICAS:-2}
     # Only nginx reaches the API, so trusting its X-Forwarded-For is safe; without it every
     # visitor shares nginx's IP and one client's rate limit blocks all of them.
     command:
@@ -69,8 +73,6 @@ services:
       - 0.0.0.0
       - --port
       - "8000"
-      - --workers
-      - ${API_WORKERS:-2}
       - --proxy-headers
       - --forwarded-allow-ips
       - "*"

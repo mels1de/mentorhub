@@ -9,7 +9,7 @@ code mounted, secrets required, only nginx reachable. Why it is built this way:
 | Service | Image | Reachable from |
 |---|---|---|
 | web | nginx with the built SPA; proxies `/api`, `/ws`, `/health` and the `/mentorhub/` bucket | `WEB_BIND:WEB_PORT` (default `127.0.0.1:18090`) |
-| backend | FastAPI, `API_WORKERS` uvicorn processes | the Compose network only |
+| backend | FastAPI, `API_REPLICAS` containers with one process each | the Compose network only |
 | worker, beat | Celery worker (queues `default`, `emails`, `ai`) and scheduler | — |
 | migrate | `alembic upgrade head`, then exits | — |
 | db, redis, rabbitmq, rustfs | Postgres 17 + PostGIS + pgvector, Redis, RabbitMQ, S3 storage | the Compose network only |
