@@ -13,6 +13,7 @@ import MessageButton from '@/features/chat/MessageButton.vue'
 import { useAuthStore } from '@/stores/auth'
 
 import MentorReviews from './MentorReviews.vue'
+import { usePageTitle } from '@/lib/usePageTitle'
 
 const props = defineProps<{ id: string }>()
 const auth = useAuthStore()
@@ -23,6 +24,7 @@ const mentor = useQuery({
   retry: (count, error) => toProblem(error).status !== 404 && count < 2,
 })
 const notFound = computed(() => mentor.error.value && toProblem(mentor.error.value).status === 404)
+usePageTitle(() => mentor.data.value?.display_name)
 </script>
 
 <template>
