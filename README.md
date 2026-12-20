@@ -10,7 +10,7 @@ Bachelor's thesis project (BSc in AI Development, Vistula University).
 
 ## What it does
 
-| | |
+| Area | What you can do |
 |---|---|
 | **Find a mentor** | Full-text search that forgives typos, filters by skill, price and rating, a map with radius search (PostGIS) |
 | **AI match** | Describe a goal in any language; mentors are found by meaning (pgvector) and the model explains each match |
@@ -67,7 +67,7 @@ alternatives that were rejected.
 
 On a generated database of 1 million mentors ([measurements](docs/measurements.md)):
 
-| | |
+| What | Result |
 |---|---|
 | Catalog page 10 000 | 121 ms with OFFSET → 0.04 ms with keyset pagination |
 | Mentors within 10 km | 318 ms without an index → 0.06 ms with a GiST index |
