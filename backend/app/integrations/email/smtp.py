@@ -24,14 +24,18 @@ class SmtpEmailSender:
         if message.html is not None:
             mime.add_alternative(message.html, subtype="html")
 
+        # Compose passes an unset SMTP_USERNAME as "", which must mean "no login", not an
+        # empty login that the server rejects.
+        username = self.settings.smtp_username or None
         password = self.settings.smtp_password
+        secret = password.get_secret_value() if password and username else None
         try:
             await aiosmtplib.send(
                 mime,
                 hostname=self.settings.smtp_host,
                 port=self.settings.smtp_port,
-                username=self.settings.smtp_username,
-                password=password.get_secret_value() if password else None,
+                username=username,
+                password=secret,
                 start_tls=self.settings.smtp_start_tls,
                 timeout=TIMEOUT_SECONDS,
             )

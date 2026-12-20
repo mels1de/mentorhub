@@ -12,7 +12,10 @@ COPY . .
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS prod
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The image's entrypoint fills ${REAL_IP_*} in and writes conf.d/default.conf at start.
+ENV REAL_IP_FROM=127.0.0.1/32 \
+    NGINX_ENVSUBST_FILTER=^REAL_IP_
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --retries=3 \

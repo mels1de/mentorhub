@@ -1,0 +1,256 @@
+# Production stack: built images, no bind mounts, no published database ports.
+# Only nginx is reachable; put a TLS proxy (Caddy, Traefik, a cloud load balancer) in front.
+# Usage: cp prod.env.example prod.env, fill it in, then make prod-up (docs/DEPLOYMENT.md).
+name: mentorhub-prod
+
+x-backend: &backend
+  build:
+    context: ./backend
+    target: prod
+  image: mentorhub/backend:prod
+  environment: &backend-env
+    ENVIRONMENT: production
+    LOG_FORMAT: json
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in prod.env}
+    POSTGRES_HOST: db
+    POSTGRES_PORT: 5432
+    POSTGRES_USER: ${POSTGRES_USER:-mentorhub}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in prod.env}
+    POSTGRES_DB: ${POSTGRES_DB:-mentorhub}
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_PORT: 5672
+    RABBITMQ_USER: ${RABBITMQ_USER:-mentorhub}
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in prod.env}
+    SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in prod.env}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_START_TLS: ${SMTP_START_TLS:-true}
+    EMAIL_FROM: ${EMAIL_FROM:?set EMAIL_FROM in prod.env}
+    FRONTEND_URL: ${PUBLIC_URL:?set PUBLIC_URL in prod.env}
+    S3_ENDPOINT_URL: http://rustfs:9000
+    # Browsers fetch files through nginx on the site's own origin: no CORS, one TLS certificate.
+    S3_PUBLIC_ENDPOINT_URL: ${PUBLIC_URL}
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:-mentorhub}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in prod.env}
+    # nginx proxies /mentorhub/ to storage, so the bucket name is fixed.
+    S3_BUCKET: mentorhub
+    LLM_PROVIDER: ${LLM_PROVIDER:-disabled}
+    EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-false}
+    OLLAMA_URL: http://ollama:11434
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    CAPTCHA_PROVIDER: ${CAPTCHA_PROVIDER:-disabled}
+    CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
+    CAPTCHA_SECRET_KEY: ${CAPTCHA_SECRET_KEY:-}
+    GEOCODER_URL: ${GEOCODER_URL:-https://photon.komoot.io}
+  restart: unless-stopped
+
+services:
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *backend
+    # Only nginx reaches the API, so trusting its X-Forwarded-For is safe; without it every
+    # visitor shares nginx's IP and one client's rate limit blocks all of them.
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - ${API_WORKERS:-2}
+      - --proxy-headers
+      - --forwarded-allow-ips
+      - "*"
+      - --no-access-log
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command:
+      - celery
+      - -A
+      - app.worker.celery_app:celery_app
+      - worker
+      - -Q
+      - default,emails,ai
+      - --concurrency
+      - ${WORKER_CONCURRENCY:-4}
+      - --loglevel
+      - INFO
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.worker.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout 5"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  beat:
+    <<: *backend
+    command:
+      - celery
+      - -A
+      - app.worker.celery_app:celery_app
+      - beat
+      - --schedule
+      - /tmp/celerybeat-schedule
+      - --loglevel
+      - INFO
+    # Beat writes its schedule file whenever it sends a task (outbox.relay runs every 10 s).
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import glob, os, sys, time; sys.exit(time.time() - max(map(os.path.getmtime, glob.glob('/tmp/celerybeat-schedule*'))) > 300)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      target: prod
+    image: mentorhub/frontend:prod
+    environment:
+      # The TLS proxy's address or network, whose X-Forwarded-For nginx may believe.
+      REAL_IP_FROM: ${REAL_IP_FROM:-127.0.0.1/32}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-18090}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    build: ./infra/postgres
+    image: mentorhub/postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mentorhub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-mentorhub}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256mb
+    command: ["postgres", "-c", "random_page_cost=1.1"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.12.0-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-mentorhub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-mentorhub}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - rustfsdata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rustfs-init:
+    image: amazon/aws-cli:2.43.3
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-mentorhub}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
+      S3_BUCKET: mentorhub
+      CORS_ORIGINS: ${PUBLIC_URL}
+    volumes:
+      - ./infra/rustfs/init.sh:/init.sh:ro
+    entrypoint: ["/bin/sh", "/init.sh"]
+    restart: "no"
+
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.40.22
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_MAX_LOADED_MODELS: 2
+    volumes:
+      - ollamadata:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
+  rustfsdata:
+  ollamadata:

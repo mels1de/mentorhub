@@ -41,6 +41,8 @@ Full guide — ports, logs, database access, migrations, tests: [docs/DEVELOPMEN
 - [Architecture](docs/ARCHITECTURE.md) and [architecture decision records](docs/adr/)
 - [Tech decisions and versions](docs/TECH_DECISIONS.md)
 - [Error codes](docs/errors.md)
+- [Deployment (production stack)](docs/DEPLOYMENT.md)
+- [Measurements](docs/measurements.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## License
