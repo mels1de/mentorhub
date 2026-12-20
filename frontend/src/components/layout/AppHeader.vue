@@ -9,8 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { DevHeaderLinks } from '@/components/dev'
 import { useChatUnread } from '@/features/chat/useChats'
@@ -19,6 +19,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const queryClient = useQueryClient()
 const chatUnread = useChatUnread()
 
@@ -57,6 +58,20 @@ const personal = computed(() => [
       ]
     : []),
 ])
+// On phones the links scroll sideways: keep the current page's link in view.
+const strip = useTemplateRef<HTMLElement>('strip')
+watch(
+  // The list grows once the session is restored, after the first render.
+  [() => route.name, () => main.value.length],
+  async () => {
+    await nextTick()
+    strip.value
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  },
+  { immediate: true },
+)
+
 const menuItem =
   'block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm outline-none data-[highlighted]:bg-indigo-50 data-[highlighted]:text-indigo-900'
 </script>
@@ -78,7 +93,11 @@ const menuItem =
         >
         MentorHub
       </RouterLink>
-      <div class="flex items-center gap-1 max-md:order-last max-md:w-full max-md:overflow-x-auto">
+      <!-- The fade at the right edge shows that more links are a swipe away. -->
+      <div
+        ref="strip"
+        class="flex items-center gap-1 max-md:order-last max-md:w-full max-md:overflow-x-auto max-md:pr-10 max-md:[scrollbar-width:none] max-md:mask-r-from-85%"
+      >
         <RouterLink
           v-for="link in main"
           :key="link.name"

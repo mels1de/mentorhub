@@ -10,6 +10,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import { useAuthStore } from '@/stores/auth'
 
 import { levelLabel, plansKey, POLL_MS, progress } from './plans'
+import { usePageTitle } from '@/lib/usePageTitle'
 
 const props = defineProps<{ id: string }>()
 
@@ -26,6 +27,7 @@ const query = useQuery({
   retry: (count, error) => toProblem(error).status !== 404 && count < 2,
 })
 const plan = computed(() => query.data.value)
+usePageTitle(() => plan.value?.goal)
 
 const week = useMutation({
   mutationFn: ({ number, done }: { number: number; done: boolean }) =>

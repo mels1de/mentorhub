@@ -11,7 +11,7 @@ from app.modules.mentors.models import MentorProfile
 from app.modules.reviews.models import Review
 from app.modules.users.models import User, UserRole
 from app.seed import data
-from app.seed.run import MENTEES, MENTORS, Seeder, _email_name
+from app.seed.run import MENTEES, MENTORS, Seeder, _email_name, _sentence_case
 from tests.fakes import FakeStorage
 
 pytestmark = pytest.mark.integration
@@ -20,6 +20,12 @@ pytestmark = pytest.mark.integration
 def test_email_names_are_plain_ascii() -> None:
     assert _email_name("Łukasz Nowak-Wójcik") == "lukasz.nowak-wojcik"
     assert _email_name("José María García") == "maria.garcia"
+
+
+def test_headlines_keep_acronyms_mid_sentence() -> None:
+    assert _sentence_case("Senior Python engineer") == "senior Python engineer"
+    assert _sentence_case("DevOps / SRE") == "DevOps / SRE"
+    assert _sentence_case("QA lead") == "QA lead"
 
 
 async def test_seed_creates_consistent_demo_data(db_session: AsyncSession, redis: Redis) -> None:

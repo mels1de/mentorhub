@@ -5,6 +5,8 @@ import type { useAuthStore } from '@/stores/auth'
 
 declare module 'vue-router' {
   interface RouteMeta {
+    /** Shown in the browser tab as "<title> · MentorHub". */
+    title?: string
     /** Only for logged-in users; others go to the login page and come back afterwards. */
     requiresAuth?: boolean
     /** Logged-in users without one of these roles see the forbidden page. */

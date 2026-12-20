@@ -182,7 +182,7 @@ class Seeder:
     def _bio(self, headline: str, skills: list[str], years: int) -> str:
         values = {
             "years": years,
-            "headline_lower": headline[0].lower() + headline[1:],
+            "headline_lower": _sentence_case(headline),
             "mentees": self.rng.randrange(10, 120, 5),
             "skills": ", ".join(skills),
         }
@@ -321,6 +321,12 @@ class Seeder:
 
     def _count(self, what: str) -> None:
         self.counts[what] = self.counts.get(what, 0) + 1
+
+
+def _sentence_case(headline: str) -> str:
+    """Lower the first letter mid-sentence, but leave acronyms and names: "DevOps", "QA lead"."""
+    first = headline.split()[0]
+    return headline if any(c.isupper() for c in first[1:]) else headline[0].lower() + headline[1:]
 
 
 def _email_name(name: str) -> str:

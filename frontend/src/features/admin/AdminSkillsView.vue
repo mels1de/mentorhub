@@ -93,44 +93,46 @@ async function toggleArchived(skill: Skill): Promise<void> {
     <p v-else-if="data && data.total === 0" class="text-slate-600">No skills found.</p>
 
     <template v-else-if="data">
-      <table
-        :class="[
-          'w-full overflow-hidden rounded-lg bg-white text-sm shadow-sm ring-1 ring-slate-200',
-          isPlaceholderData && 'opacity-60',
-        ]"
-      >
-        <thead class="bg-slate-50 text-left text-slate-500">
-          <tr>
-            <th class="px-4 py-2">Name</th>
-            <th class="px-4 py-2">Category</th>
-            <th class="px-4 py-2">Status</th>
-            <th class="px-4 py-2"><span class="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr v-for="skill in data.items" :key="skill.id" data-testid="skill-row">
-            <td class="px-4 py-2">{{ skill.name }}</td>
-            <td class="px-4 py-2">{{ CATEGORY_LABELS[skill.category] }}</td>
-            <td class="px-4 py-2">{{ skill.is_active ? 'Active' : 'Archived' }}</td>
-            <td class="space-x-2 px-4 py-2 text-right">
-              <BaseButton
-                variant="secondary"
-                :aria-label="`Edit ${skill.name}`"
-                @click="editing = skill"
-                >Edit</BaseButton
-              >
-              <BaseButton
-                variant="secondary"
-                :loading="busyId === skill.id"
-                :disabled="busyId !== null"
-                :aria-label="`${skill.is_active ? 'Archive' : 'Restore'} ${skill.name}`"
-                @click="toggleArchived(skill)"
-                >{{ skill.is_active ? 'Archive' : 'Restore' }}</BaseButton
-              >
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto rounded-lg">
+        <table
+          :class="[
+            'w-full overflow-hidden rounded-lg bg-white text-sm shadow-sm ring-1 ring-slate-200',
+            isPlaceholderData && 'opacity-60',
+          ]"
+        >
+          <thead class="bg-slate-50 text-left text-slate-500">
+            <tr>
+              <th class="px-4 py-2">Name</th>
+              <th class="px-4 py-2">Category</th>
+              <th class="px-4 py-2">Status</th>
+              <th class="px-4 py-2"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="skill in data.items" :key="skill.id" data-testid="skill-row">
+              <td class="px-4 py-2">{{ skill.name }}</td>
+              <td class="px-4 py-2">{{ CATEGORY_LABELS[skill.category] }}</td>
+              <td class="px-4 py-2">{{ skill.is_active ? 'Active' : 'Archived' }}</td>
+              <td class="space-x-2 px-4 py-2 text-right">
+                <BaseButton
+                  variant="secondary"
+                  :aria-label="`Edit ${skill.name}`"
+                  @click="editing = skill"
+                  >Edit</BaseButton
+                >
+                <BaseButton
+                  variant="secondary"
+                  :loading="busyId === skill.id"
+                  :disabled="busyId !== null"
+                  :aria-label="`${skill.is_active ? 'Archive' : 'Restore'} ${skill.name}`"
+                  @click="toggleArchived(skill)"
+                  >{{ skill.is_active ? 'Archive' : 'Restore' }}</BaseButton
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <nav class="flex items-center justify-between text-sm" aria-label="Pagination">
         <span>Page {{ data.page }} of {{ Math.max(data.pages, 1) }} · {{ data.total }} skills</span>
         <div class="flex gap-2">

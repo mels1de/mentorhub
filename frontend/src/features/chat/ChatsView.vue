@@ -31,7 +31,7 @@ function when(iso: string): string {
 </script>
 
 <template>
-  <main class="mx-auto grid max-w-6xl gap-4 p-4 md:grid-cols-[19rem_1fr] md:p-6">
+  <main class="mx-auto grid max-w-6xl gap-4 p-6 md:grid-cols-[19rem_1fr]">
     <aside :class="['space-y-3', props.id && 'max-md:hidden']" aria-label="Chats">
       <header>
         <h1 class="text-2xl font-semibold">Messages</h1>
