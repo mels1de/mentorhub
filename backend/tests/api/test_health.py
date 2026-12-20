@@ -1,10 +1,11 @@
 import asyncio
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from dataclasses import dataclass
 
 import pytest
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from httpx import AsyncClient
 
 from app.api import health
@@ -112,6 +113,29 @@ async def test_metrics_count_requests_but_not_probes(app: FastAPI, client: Async
     assert 'handler="/ping"' in response.text
     assert 'handler="/health' not in response.text
     assert 'handler="/metrics"' not in response.text
+
+
+async def test_streamed_responses_count_until_the_stream_starts(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    async def slow_chunks() -> AsyncIterator[bytes]:
+        for _ in range(3):
+            await asyncio.sleep(0.2)
+            yield b"data: x\n\n"
+
+    @app.get("/stream")
+    async def stream() -> StreamingResponse:
+        return StreamingResponse(slow_chunks(), media_type="text/event-stream")
+
+    await client.get("/stream")
+    metrics = (await client.get("/metrics")).text
+
+    line = next(
+        line
+        for line in metrics.splitlines()
+        if line.startswith("http_request_duration_seconds_sum") and 'handler="/stream"' in line
+    )
+    assert float(line.rsplit(" ", 1)[1]) < 0.2
 
 
 async def test_metrics_is_hidden_from_openapi(client: AsyncClient) -> None:

@@ -12,7 +12,9 @@ server, before Kubernetes (Phase 7) is done, and a host to point a live demo at.
    name gives it its own volumes, so it can run next to the dev stack on one machine.
 2. **The `prod` image targets**: the backend without dev dependencies and without `app/seed`
    (demo accounts with a known password never reach an image); the frontend built by Vite and
-   served by nginx. Uvicorn runs with several workers and no reload.
+   served by nginx. The API scales by containers (`API_REPLICAS`, one uvicorn process each,
+   no reload), not by `--workers`: Prometheus metrics live in one process (ADR-0034), and
+   nginx spreads requests over the replicas through Docker's DNS.
 3. **Secrets come from `prod.env` (git-ignored; template `prod.env.example`) and are required**:
    `${SECRET_KEY:?…}` makes Compose refuse to start without them, and `ENVIRONMENT=production`
    makes the API refuse the dev secret key, debug mode and CAPTCHA test keys (ADR-0008).
