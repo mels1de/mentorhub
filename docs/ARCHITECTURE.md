@@ -24,7 +24,7 @@ flowchart LR
   worker --> smtp[SMTP<br/>Mailpit / provider]
   worker --> llm[LLM<br/>Ollama · Claude]
   api --> llm
-  api --> ext[Photon (geocoding) · reCAPTCHA · DocuSign]
+  api --> ext["Photon (geocoding) · Turnstile / reCAPTCHA"]
   prom[Prometheus] -->|scrape /metrics| api
   graf[Grafana] --> prom
 ```
@@ -45,57 +45,10 @@ Dependencies point **inward**: routers know services, services know repositories
 ports, nothing below knows about HTTP. That makes services unit-testable with fakes and
 lets adapters be swapped (e.g. reCAPTCHA → Turnstile) without touching business code.
 
-## Data model (draft — evolves per phase)
+## Data model
 
-```mermaid
-erDiagram
-  USER ||--o| MENTOR_PROFILE : has
-  USER ||--o{ BOOKING : "books (mentee)"
-  MENTOR_PROFILE ||--o{ BOOKING : "receives"
-  MENTOR_PROFILE }o--o{ SKILL : teaches
-  MENTOR_PROFILE ||--o{ AVAILABILITY_SLOT : defines
-  BOOKING ||--o| REVIEW : "gets"
-  BOOKING ||--o| CONTRACT : "signed via DocuSign"
-  USER ||--o{ NOTIFICATION : receives
-  MENTOR_PROFILE ||--o| MENTOR_EMBEDDING : "indexed for AI match"
-  USER ||--o{ AI_CONVERSATION : has
-
-  USER {
-    uuid id PK
-    citext email UK
-    string hashed_password
-    enum role
-    bool is_active
-  }
-  MENTOR_PROFILE {
-    uuid id PK
-    uuid user_id FK
-    text bio
-    numeric hourly_rate
-    geography location
-  }
-  BOOKING {
-    uuid id PK
-    uuid mentee_id FK
-    uuid mentor_id FK
-    tstzrange slot
-    enum status
-  }
-  MENTOR_EMBEDDING {
-    uuid mentor_id PK
-    text content
-    string fingerprint
-    vector embedding
-  }
-  KNOWLEDGE_CHUNK {
-    uuid id PK
-    string article
-    string title
-    text content
-    string fingerprint
-    vector embedding
-  }
-```
+The current schema (every table, key and constraint that matters), the C4 views and the
+sequence diagrams for login, booking and the AI assistant are in [diagrams.md](diagrams.md).
 
 ## Cross-cutting concerns
 
