@@ -1,8 +1,10 @@
 .DEFAULT_GOAL := help
 .PHONY: help up up-full obs-up obs-down ai-up ai-index ai-eval ai-eval-answers ai-eval-pipelines down build ps logs restart migrate revision seed seed-reset create-admin shell test test-unit lint fmt \
-	fe-dev fe-test fe-lint gen-api bench-data bench-sql bench-plots loadtest loadtest-capacity loadtest-cache loadtest-down
+	fe-dev fe-test fe-lint gen-api bench-data bench-sql bench-plots loadtest loadtest-capacity loadtest-cache loadtest-down \
+	prod-config prod-up prod-down prod-logs prod-admin
 
 COMPOSE := docker compose
+PROD := docker compose -f compose.prod.yaml --env-file prod.env
 BACKEND := cd backend && uv run
 BENCH := cd backend && POSTGRES_DB=mentorhub_bench uv run python -m
 LOADTEST := $(COMPOSE) --profile loadtest
@@ -55,6 +57,22 @@ loadtest-cache: ## The catalog page with and without the Redis cache, over HTTP
 
 loadtest-down: ## Stop the load-test API
 	$(LOADTEST) stop api-bench
+
+prod-config: ## Check that prod.env sets every required value
+	$(PROD) config --quiet && echo "prod.env OK"
+
+prod-up: ## Build and start the production stack (needs prod.env, see docs/DEPLOYMENT.md)
+	$(PROD) up -d --build --wait
+
+prod-down: ## Stop the production stack, keep its data
+	$(PROD) down
+
+prod-logs: ## Follow production logs: make prod-logs [s=backend]
+	$(PROD) logs -f --tail=100 $(s)
+
+prod-admin: ## Create an admin in the production stack: make prod-admin email=you@example.com
+	@test -n "$(email)" || (echo 'usage: make prod-admin email=you@example.com' && exit 1)
+	$(PROD) exec backend python -m app.modules.users.cli create-admin "$(email)"
 
 ai-index: ## Embed new and changed help articles and mentor profiles now
 	$(COMPOSE) exec worker celery -A app.worker.celery_app call ai.reindex

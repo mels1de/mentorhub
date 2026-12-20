@@ -289,6 +289,11 @@ class Seeder:
     async def _chats(self, mentor: Mentor, mentees: list[User]) -> None:
         """The demo mentor has a few threads; the second one waits for an answer."""
         now = datetime.now(UTC)
+        mentees = mentees[: len(data.CHATS)]
+        # A booking conflict earlier rolls back and expires every loaded object; reading an
+        # expired attribute in async code raises MissingGreenlet, so load them again first.
+        for obj in (mentor.user, mentor.profile, *mentees):
+            await self.session.refresh(obj)
         for number, (mentee, lines) in enumerate(zip(mentees, data.CHATS, strict=False)):
             chat = Chat(id=uuid.uuid7(), mentor_id=mentor.profile.id, mentee_id=mentee.id)
             sent = now - timedelta(days=number + 1)
