@@ -53,7 +53,7 @@ flowchart TB
     subgraph hub["MentorHub"]
         direction TB
         web["<b>Web</b> · nginx<br/>serves the Vue 3 SPA,<br/>proxies /api, /ws and files"]
-        api["<b>API</b> · FastAPI, Python 3.14<br/>REST, WebSocket, SSE streams;<br/>router → service → repository"]
+        api["<b>API</b> · FastAPI, Python 3.14<br/>REST, WebSocket, SSE streams<br/>router → service → repository"]
         worker["<b>Worker</b> · Celery<br/>emails, booking events,<br/>AI jobs, outbox relay"]
         beat["<b>Beat</b> · Celery<br/>schedules periodic jobs"]
         db[("<b>Postgres 17</b><br/>PostGIS, pgvector, pg_trgm<br/>all business data")]
@@ -266,7 +266,7 @@ sequenceDiagram
     A->>R: SET auth:rt:sha256(token) {uid, family}<br/>SET auth:fam:{family} (TTL 7 d)
     A-->>U: 200 {access_token (JWT, 15 min)}<br/>Set-Cookie: refresh (HttpOnly, Secure, SameSite=Strict)
 
-    Note over U,A: API calls carry Authorization: Bearer JWT;<br/>the user is loaded from Postgres on each request
+    Note over U,A: API calls carry Authorization: Bearer JWT,<br/>the user is loaded from Postgres on each request
 
     U->>A: POST /auth/refresh (cookie)
     A->>R: Lua: HINCRBY used on auth:rt:… (atomic)
@@ -301,7 +301,7 @@ sequenceDiagram
 
     Me->>A: POST /bookings {mentor_id, start, 60 min}
     A->>DB: mentor published? inside working hours?
-    A->>DB: BEGIN; INSERT booking (slot tstzrange, pending);<br/>INSERT outbox_events (booking.requested); COMMIT
+    A->>DB: one transaction: INSERT booking (slot tstzrange, pending)<br/>+ INSERT outbox_events (booking.requested)
     alt slot overlaps another booking
         DB-->>A: exclusion constraint violated, ROLLBACK
         A-->>Me: 409 slot_taken / mentee_busy (and no event)
@@ -315,7 +315,7 @@ sequenceDiagram
     W->>DB: set published_at
     MQ->>W: emails.booking_event
     W->>DB: INSERT notification (dedupe_key)
-    W->>R: PUBLISH user:<mentor> {notification}
+    W->>R: PUBLISH user:mentor_id {notification}
     R-->>A: message on the subscribed channel
     A-->>Mo: WebSocket event → bell count and toast
     W->>W: SMTP email to the mentor (retried with backoff)
@@ -337,7 +337,7 @@ sequenceDiagram
     participant L as Model (Ollama / Anthropic)
 
     U->>A: POST /ai/chat {question, conversation_id?}
-    A->>R: daily AI limit ai:user:<id> (50 / day)
+    A->>R: daily AI limit ai:user:id (50 / day)
     A->>DB: last 3 turns of the conversation
     A->>L: embed(previous question + question)
     L-->>A: vector (768 numbers)
