@@ -4,7 +4,7 @@
 
 A mentoring marketplace: mentees find a mentor by skill, place or meaning, book an hour in
 the mentor's working time, talk in a live chat and get an AI summary after the session.
-Bachelor's thesis project (BSc in AI Development, Vistula University).
+Engineering thesis project (Computer Science, AI and ML Engineering, Vistula University).
 
 ![Home page](docs/screenshots/home.jpg)
 
@@ -114,6 +114,7 @@ Full guide — ports, logs, database access, migrations, tests: [docs/DEVELOPMEN
 - [Deployment (production stack)](docs/DEPLOYMENT.md)
 - [Demo script](docs/DEMO.md) for the defense
 - [Measurements](docs/measurements.md)
+- [Thesis materials](docs/thesis/README.md): outline, requirements, sources
 - [Roadmap](docs/ROADMAP.md)
 
 ## Quality
