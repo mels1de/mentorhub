@@ -19,13 +19,10 @@ notes are in English. Page counts are a budget, not a rule.
 
 ## Title
 
-The approved card reads `PROJECT I IMPLEMENTACJA MENTORHAB API`: two typos ("PROJECT",
-"MENTORHAB") and a scope narrower than the system (frontend, AI, real time). Options to agree
-with the promoter, then file an updated card:
-
-1. `PROJEKT I IMPLEMENTACJA MENTORHUB API` — only the typos fixed.
-2. `PROJEKT I IMPLEMENTACJA PLATFORMY MENTORINGOWEJ MENTORHUB Z WYKORZYSTANIEM METOD
-   SZTUCZNEJ INTELIGENCJI` — matches the system and the AI/ML specialisation.
+Approved by the promoter and the dean's office: **PROJEKT I IMPLEMENTACJA MENTORHUB API**.
+The approved description covers the FastAPI backend, the database, Docker and the Vue
+frontend, so the AI features and real time are added value inside the same topic. The
+title page must carry this title exactly.
 
 ## Wstęp (≈ 3 pages)
 
