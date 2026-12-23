@@ -24,17 +24,18 @@ stays readable on an A4 page. Screenshots: 1380 px wide, light theme, demo data 
 | 3.9 | Booking states | To draw from `modules/bookings/states.py` |
 | 4.1 | Repository tree (top two levels) | `tree -L 2` |
 | 4.2 | Home page | `docs/screenshots/home.jpg` |
-| 4.3 | Catalog with filters | To take |
+| 4.3 | Catalog with a text search | `docs/screenshots/thesis/catalog-search.jpg` |
 | 4.4 | Map search | `docs/screenshots/catalog-map.jpg` |
-| 4.5 | Mentor page with free slots | To take |
-| 4.6 | Booking request and confirmation (mentee and mentor) | To take |
-| 4.7 | Notifications and chat | To take |
+| 4.5 | Mentor page with free slots | `docs/screenshots/thesis/mentor-page.jpg` |
+| 4.6 | Bookings: the mentee's list and the mentor's requests | `docs/screenshots/thesis/bookings-mentee.jpg`, `bookings-mentor.jpg` |
+| 4.7 | Notifications and chat | `docs/screenshots/thesis/notifications.jpg`, `chat.jpg` |
 | 4.8 | AI match with streamed reasons | `docs/screenshots/ai-match.jpg` |
 | 4.9 | Assistant answer with sources | `docs/screenshots/assistant.jpg` |
-| 4.10 | Learning plan | To take |
+| 4.10 | Learning plan | `docs/screenshots/thesis/learning-plan.jpg` |
 | 4.11 | Mentor dashboard | `docs/screenshots/dashboard.jpg` |
-| 4.12 | Admin: leads and moderation | To take |
-| 4.13 | Mobile view (375 px) | To take |
+| 4.11a | Mentor profile and weekly hours | `docs/screenshots/thesis/mentor-profile-hours.jpg` |
+| 4.12 | Admin: leads and review moderation | `docs/screenshots/thesis/admin-leads.jpg`, `admin-reviews.jpg` |
+| 4.13 | Mobile view (375 px): catalog, mentor page, messages | `docs/screenshots/thesis/mobile.jpg` |
 | 4.14 | CI pipeline run | GitHub Actions screenshot |
 | 5.1 | OFFSET vs keyset | `docs/measurements/pagination.png` |
 | 5.2 | Geo search with and without index | `docs/measurements/geo.png` |
