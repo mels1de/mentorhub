@@ -30,7 +30,7 @@ stays readable on an A4 page. Screenshots: 1380 px wide, light theme, demo data 
 | 4.6 | Bookings: the mentee's list and the mentor's requests | `docs/screenshots/thesis/bookings-mentee.jpg`, `bookings-mentor.jpg` |
 | 4.7 | Notifications and chat | `docs/screenshots/thesis/notifications.jpg`, `chat.jpg` |
 | 4.8 | AI match with streamed reasons | `docs/screenshots/ai-match.jpg` |
-| 4.9 | Assistant answer with sources | `docs/screenshots/assistant.jpg` |
+| 4.9 | Assistant answer in Polish with its cited source | `docs/screenshots/thesis/assistant-pl.jpg` |
 | 4.10 | Learning plan | `docs/screenshots/thesis/learning-plan.jpg` |
 | 4.11 | Mentor dashboard | `docs/screenshots/dashboard.jpg` |
 | 4.11a | Mentor profile and weekly hours | `docs/screenshots/thesis/mentor-profile-hours.jpg` |
